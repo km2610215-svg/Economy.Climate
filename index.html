@@ -156,7 +156,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-let migrationDataset=null,migrationCorridors=[],migrationDisplayYear=null,migrationDisplayType='자료 없음',updateMigrationLayers=()=>{};
+let migrationDataset=null,migrationCorridors=[],migrationDisplayYear=null,migrationDisplayDateLabel='자료 없음',migrationDisplayType='자료 없음',updateMigrationLayers=()=>{};
 const points=[
 {name:'밴쿠버',lat:49.2827,lon:-123.1207},{name:'뉴욕',lat:40.7128,lon:-74.0060},{name:'멕시코시티',lat:19.4326,lon:-99.1332},{name:'상파울루',lat:-23.5505,lon:-46.6333},
 {name:'런던',lat:51.5072,lon:-0.1276},{name:'파리',lat:48.8566,lon:2.3522},{name:'카이로',lat:30.0444,lon:31.2357},{name:'라고스',lat:6.5244,lon:3.3792},
@@ -228,22 +228,22 @@ function updateMigrationList(){
  const el=$('migrationList');if(!el)return;
  if(!migrationCorridors.length){el.innerHTML='<div class="list-row"><b>이주 경로</b><span>자료 범위: 1990년 7월~2024년 7월</span></div><div class="list-row"><b>현재 선택 시점</b><span>이주 재고 자료 없음</span></div>';return;}
  const sorted=[...migrationCorridors].sort((a,b)=>b.migrants-a.migrants);
- const yearLabel=migrationDisplayYear===null?'—':migrationDisplayYear.toFixed(1)+'년';
+ const yearLabel=migrationDisplayDateLabel;
  el.innerHTML=sorted.slice(0,5).map((f,i)=>'<div class="list-row"><b>'+(i+1)+'. '+f.origin+' → '+f.destination+'</b><span>'+(f.migrants/1000000).toFixed(2)+'백만 명</span></div>').join('')+
  '<div class="list-row"><b>기준 시점</b><span>'+yearLabel+'</span></div><div class="list-row"><b>값의 유형</b><span>'+migrationDisplayType+'</span></div><div class="list-row"><b>표시 경로</b><span>'+migrationCorridors.length+'개</span></div>';
 }
 function updateMigrationForDate(index){
  if(!migrationDataset)return;
  const x=migrationDecimalYear(index),years=migrationDataset.years,anchors=years.map(y=>y+0.5),first=anchors[0],last=anchors[anchors.length-1];
- if(x<first){migrationCorridors=[];migrationDisplayYear=null;migrationDisplayType='자료 범위 이전';updateMigrationLayers(migrationCorridors);updateMigrationList();$('migrationCaption').textContent='이주 데이터: 1990년 7월 이전은 UN DESA 기준 자료가 없어 경로를 표시하지 않습니다.';return;}
+ if(x<first){migrationCorridors=[];migrationDisplayYear=null;migrationDisplayDateLabel='자료 범위 이전';migrationDisplayType='자료 범위 이전';updateMigrationLayers(migrationCorridors);updateMigrationList();$('migrationCaption').textContent='이주 데이터: 1990년 7월 이전은 UN DESA 기준 자료가 없어 경로를 표시하지 않습니다.';return;}
  const clamped=Math.min(x,last),future=x>last;
  const exact=anchors.some(a=>Math.abs(clamped-a)<0.000001);
  migrationDisplayYear=clamped;
+ migrationDisplayDateLabel=future?'2024년 7월 기준(최신 자료 유지)':fmtDate(index);
  migrationDisplayType=future?'2024년 최신값 유지':(exact?'UN DESA 기준 시점 추정값':'연도 사이 PCHIP 보간 추정값');
  migrationCorridors=migrationDataset.corridors.map(c=>({...c,migrants:Math.max(0,Math.round(pchipValue(anchors,c.values,clamped)))}));
  updateMigrationLayers(migrationCorridors);updateMigrationList();
- const shownYear=(clamped).toFixed(1);
- $('migrationCaption').textContent='↗ '+shownYear+'년 기준 국제이주민 재고 · '+migrationDisplayType+' · 2025년 이후는 2024년 최신값 유지(미래 예측 아님)';
+ $('migrationCaption').textContent='↗ '+migrationDisplayDateLabel+' 국제이주민 재고 · '+migrationDisplayType+' · 2025년 이후는 2024년 최신값 유지(미래 예측 아님)';
 }
 async function loadMigrationData(){
  migrationDataset=await fetchJson('./data/migration-stock.json');
@@ -288,7 +288,7 @@ function splitAntimeridian(coords){
 map.addSource('migration-corridors',{type:'geojson',lineMetrics:true,data:{type:'FeatureCollection',features:[]}});
 map.addSource('migration-nodes',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
 updateMigrationLayers=(corridors)=>{
- const flowFeatures=corridors.flatMap((f,i)=>buildCurvedRoute(f.from,f.to,i).map((coords,partIndex)=>({type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{origin:f.origin,destination:f.destination,migrants:f.migrants,index:i,partIndex,displayYear:migrationDisplayYear,estimateType:migrationDisplayType}})));
+ const flowFeatures=corridors.flatMap((f,i)=>buildCurvedRoute(f.from,f.to,i).map((coords,partIndex)=>({type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{origin:f.origin,destination:f.destination,migrants:f.migrants,index:i,partIndex,displayYear:migrationDisplayYear,displayDate:migrationDisplayDateLabel,estimateType:migrationDisplayType}})));
  const nodeFeatures=corridors.flatMap((f,i)=>[
   {type:'Feature',geometry:{type:'Point',coordinates:f.from},properties:{country:f.origin,role:'출발',index:i}},
   {type:'Feature',geometry:{type:'Point',coordinates:f.to},properties:{country:f.destination,role:'도착',index:i}}
@@ -301,7 +301,7 @@ map.addLayer({id:'migration-corridor-lines',type:'line',source:'migration-corrid
 map.addLayer({id:'migration-corridor-arrows',type:'symbol',source:'migration-corridors',layout:{'symbol-placement':'line','symbol-spacing':170,'text-field':'➤','text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],1,11,4,16],'text-rotation-alignment':'map','text-keep-upright':true,'text-allow-overlap':false,'text-ignore-placement':false},paint:{'text-color':'#fff2d8','text-halo-color':'#102b32','text-halo-width':1.8}});
 map.addLayer({id:'migration-origin-dots',type:'circle',source:'migration-nodes',filter:['==',['get','role'],'출발'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,3,5,6],'circle-color':'#45d8c3','circle-stroke-color':'#09252d','circle-stroke-width':1.5}});
 map.addLayer({id:'migration-destination-dots',type:'circle',source:'migration-nodes',filter:['==',['get','role'],'도착'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,3.5,5,7],'circle-color':'#ffb36b','circle-stroke-color':'#09252d','circle-stroke-width':1.5}});
-map.on('click','migration-corridor-lines',e=>{const p=e.features&&e.features[0]&&e.features[0].properties;if(!p)return;const n=Number(p.migrants).toLocaleString('ko-KR');new maplibregl.Popup({closeButton:true}).setLngLat(e.lngLat).setHTML('<strong>'+p.origin+' → '+p.destination+'</strong><br>국제이주민 재고: '+n+'명<br>기준 시점: '+Number(p.displayYear).toFixed(1)+'년<br><small>'+p.estimateType+' · UN DESA International Migrant Stock 2024. 월별 신규 이동량이나 기후 원인별 이동량이 아닙니다.</small>').addTo(map);});
+map.on('click','migration-corridor-lines',e=>{const p=e.features&&e.features[0]&&e.features[0].properties;if(!p)return;const n=Number(p.migrants).toLocaleString('ko-KR');new maplibregl.Popup({closeButton:true}).setLngLat(e.lngLat).setHTML('<strong>'+p.origin+' → '+p.destination+'</strong><br>국제이주민 재고: '+n+'명<br>기준 시점: '+p.displayDate<br><small>'+p.estimateType+' · UN DESA International Migrant Stock 2024. 월별 신규 이동량이나 기후 원인별 이동량이 아닙니다.</small>').addTo(map);});
 map.on('mouseenter','migration-corridor-lines',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','migration-corridor-lines',()=>map.getCanvas().style.cursor='');
 
 map.on('click','era5-points-circle',e=>{if(!e.features||!e.features.length)return;selectedPoint=Number(e.features[0].properties.index);updatePointPanel();});map.on('mouseenter','era5-points-circle',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','era5-points-circle',()=>map.getCanvas().style.cursor='');if(features.length)setSourceData(features);});map.on('error',e=>{if(e&&e.error)console.warn('지도 타일 오류:',e.error.message);});}
