@@ -1,0 +1,782 @@
+{
+  "title": "UN DESA International Migrant Stock 2024, bilateral destination-origin estimates",
+  "years": [
+    1990,
+    1995,
+    2000,
+    2005,
+    2010,
+    2015,
+    2020,
+    2024
+  ],
+  "referenceDate": "1 July of each listed year",
+  "unit": "persons",
+  "measure": "migrant stock (people residing in destination who originated in origin)",
+  "source": "United Nations Department of Economic and Social Affairs, Population Division (2024), International Migrant Stock 2024; redistributed in datasets/international-migrant-stock",
+  "sourceUrl": "https://www.un.org/development/desa/pd/content/international-migrant-stock",
+  "repositoryUrl": "https://github.com/datasets/international-migrant-stock/blob/main/data/destination-origin.csv",
+  "license": "UN dataset CC BY 3.0 IGO; compilation metadata per source repository",
+  "routes": [
+    {
+      "origin": "멕시코",
+      "destination": "미국",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 4506017
+        },
+        {
+          "year": 1995,
+          "migrants": 7065241
+        },
+        {
+          "year": 2000,
+          "migrants": 9245920
+        },
+        {
+          "year": 2005,
+          "migrants": 11171400
+        },
+        {
+          "year": 2010,
+          "migrants": 11895927
+        },
+        {
+          "year": 2015,
+          "migrants": 11938908
+        },
+        {
+          "year": 2020,
+          "migrants": 11177052
+        },
+        {
+          "year": 2024,
+          "migrants": 11279561
+        }
+      ]
+    },
+    {
+      "origin": "아프가니스탄",
+      "destination": "이란",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 3980307
+        },
+        {
+          "year": 1995,
+          "migrants": 2660518
+        },
+        {
+          "year": 2000,
+          "migrants": 2232283
+        },
+        {
+          "year": 2005,
+          "migrants": 2376348
+        },
+        {
+          "year": 2010,
+          "migrants": 2572558
+        },
+        {
+          "year": 2015,
+          "migrants": 2621236
+        },
+        {
+          "year": 2020,
+          "migrants": 2710601
+        },
+        {
+          "year": 2024,
+          "migrants": 3752317
+        }
+      ]
+    },
+    {
+      "origin": "시리아",
+      "destination": "튀르키예",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 5234
+        },
+        {
+          "year": 1995,
+          "migrants": 5339
+        },
+        {
+          "year": 2000,
+          "migrants": 5357
+        },
+        {
+          "year": 2005,
+          "migrants": 25453
+        },
+        {
+          "year": 2010,
+          "migrants": 46891
+        },
+        {
+          "year": 2015,
+          "migrants": 2102261
+        },
+        {
+          "year": 2020,
+          "migrants": 3830526
+        },
+        {
+          "year": 2024,
+          "migrants": 3563983
+        }
+      ]
+    },
+    {
+      "origin": "러시아",
+      "destination": "우크라이나",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 5018098
+        },
+        {
+          "year": 1995,
+          "migrants": 4355392
+        },
+        {
+          "year": 2000,
+          "migrants": 3745842
+        },
+        {
+          "year": 2005,
+          "migrants": 3422713
+        },
+        {
+          "year": 2010,
+          "migrants": 3265811
+        },
+        {
+          "year": 2015,
+          "migrants": 3275758
+        },
+        {
+          "year": 2020,
+          "migrants": 3330586
+        },
+        {
+          "year": 2024,
+          "migrants": 3375095
+        }
+      ]
+    },
+    {
+      "origin": "인도",
+      "destination": "아랍에미리트",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 456794
+        },
+        {
+          "year": 1995,
+          "migrants": 657380
+        },
+        {
+          "year": 2000,
+          "migrants": 888393
+        },
+        {
+          "year": 2005,
+          "migrants": 1262523
+        },
+        {
+          "year": 2010,
+          "migrants": 2168857
+        },
+        {
+          "year": 2015,
+          "migrants": 2731583
+        },
+        {
+          "year": 2020,
+          "migrants": 2861045
+        },
+        {
+          "year": 2024,
+          "migrants": 3248545
+        }
+      ]
+    },
+    {
+      "origin": "인도",
+      "destination": "미국",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 444698
+        },
+        {
+          "year": 1995,
+          "migrants": 597182
+        },
+        {
+          "year": 2000,
+          "migrants": 1109195
+        },
+        {
+          "year": 2005,
+          "migrants": 1419053
+        },
+        {
+          "year": 2010,
+          "migrants": 1799127
+        },
+        {
+          "year": 2015,
+          "migrants": 2381638
+        },
+        {
+          "year": 2020,
+          "migrants": 2741155
+        },
+        {
+          "year": 2024,
+          "migrants": 3165238
+        }
+      ]
+    },
+    {
+      "origin": "베네수엘라",
+      "destination": "콜롬비아",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 43199
+        },
+        {
+          "year": 1995,
+          "migrants": 42734
+        },
+        {
+          "year": 2000,
+          "migrants": 39993
+        },
+        {
+          "year": 2005,
+          "migrants": 37452
+        },
+        {
+          "year": 2010,
+          "migrants": 35157
+        },
+        {
+          "year": 2015,
+          "migrants": 33080
+        },
+        {
+          "year": 2020,
+          "migrants": 1796066
+        },
+        {
+          "year": 2024,
+          "migrants": 2904873
+        }
+      ]
+    },
+    {
+      "origin": "우크라이나",
+      "destination": "러시아",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 3301922
+        },
+        {
+          "year": 1995,
+          "migrants": 3485074
+        },
+        {
+          "year": 2000,
+          "migrants": 3541839
+        },
+        {
+          "year": 2005,
+          "migrants": 3293929
+        },
+        {
+          "year": 2010,
+          "migrants": 2958843
+        },
+        {
+          "year": 2015,
+          "migrants": 2318723
+        },
+        {
+          "year": 2020,
+          "migrants": 1800051
+        },
+        {
+          "year": 2024,
+          "migrants": 2872612
+        }
+      ]
+    },
+    {
+      "origin": "중국",
+      "destination": "미국",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 526810
+        },
+        {
+          "year": 1995,
+          "migrants": 651000
+        },
+        {
+          "year": 2000,
+          "migrants": 1022890
+        },
+        {
+          "year": 2005,
+          "migrants": 1208274
+        },
+        {
+          "year": 2010,
+          "migrants": 1608501
+        },
+        {
+          "year": 2015,
+          "migrants": 2101592
+        },
+        {
+          "year": 2020,
+          "migrants": 2255170
+        },
+        {
+          "year": 2024,
+          "migrants": 2488775
+        }
+      ]
+    },
+    {
+      "origin": "방글라데시",
+      "destination": "사우디아라비아",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 244707
+        },
+        {
+          "year": 1995,
+          "migrants": 335423
+        },
+        {
+          "year": 2000,
+          "migrants": 351570
+        },
+        {
+          "year": 2005,
+          "migrants": 481958
+        },
+        {
+          "year": 2010,
+          "migrants": 993917
+        },
+        {
+          "year": 2015,
+          "migrants": 2080864
+        },
+        {
+          "year": 2020,
+          "migrants": 2120004
+        },
+        {
+          "year": 2024,
+          "migrants": 2362680
+        }
+      ]
+    },
+    {
+      "origin": "방글라데시",
+      "destination": "인도",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 4061412
+        },
+        {
+          "year": 1995,
+          "migrants": 3962322
+        },
+        {
+          "year": 2000,
+          "migrants": 3750017
+        },
+        {
+          "year": 2005,
+          "migrants": 3270309
+        },
+        {
+          "year": 2010,
+          "migrants": 2801919
+        },
+        {
+          "year": 2015,
+          "migrants": 2604674
+        },
+        {
+          "year": 2020,
+          "migrants": 2429312
+        },
+        {
+          "year": 2024,
+          "migrants": 2293959
+        }
+      ]
+    },
+    {
+      "origin": "필리핀",
+      "destination": "미국",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 974413
+        },
+        {
+          "year": 1995,
+          "migrants": 1239102
+        },
+        {
+          "year": 2000,
+          "migrants": 1462860
+        },
+        {
+          "year": 2005,
+          "migrants": 1695406
+        },
+        {
+          "year": 2010,
+          "migrants": 1898592
+        },
+        {
+          "year": 2015,
+          "migrants": 2098753
+        },
+        {
+          "year": 2020,
+          "migrants": 2159185
+        },
+        {
+          "year": 2024,
+          "migrants": 2263697
+        }
+      ]
+    },
+    {
+      "origin": "예멘",
+      "destination": "사우디아라비아",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 238364
+        },
+        {
+          "year": 1995,
+          "migrants": 321876
+        },
+        {
+          "year": 2000,
+          "migrants": 342915
+        },
+        {
+          "year": 2005,
+          "migrants": 458347
+        },
+        {
+          "year": 2010,
+          "migrants": 896775
+        },
+        {
+          "year": 2015,
+          "migrants": 1779422
+        },
+        {
+          "year": 2020,
+          "migrants": 1809639
+        },
+        {
+          "year": 2024,
+          "migrants": 1999619
+        }
+      ]
+    },
+    {
+      "origin": "인도",
+      "destination": "사우디아라비아",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 834742
+        },
+        {
+          "year": 1995,
+          "migrants": 922696
+        },
+        {
+          "year": 2000,
+          "migrants": 969679
+        },
+        {
+          "year": 2005,
+          "migrants": 1202498
+        },
+        {
+          "year": 2010,
+          "migrants": 1515540
+        },
+        {
+          "year": 2015,
+          "migrants": 1920159
+        },
+        {
+          "year": 2020,
+          "migrants": 1888090
+        },
+        {
+          "year": 2024,
+          "migrants": 1953496
+        }
+      ]
+    },
+    {
+      "origin": "파키스탄",
+      "destination": "사우디아라비아",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 488673
+        },
+        {
+          "year": 1995,
+          "migrants": 585250
+        },
+        {
+          "year": 2000,
+          "migrants": 614620
+        },
+        {
+          "year": 2005,
+          "migrants": 790642
+        },
+        {
+          "year": 2010,
+          "migrants": 1195820
+        },
+        {
+          "year": 2015,
+          "migrants": 1824586
+        },
+        {
+          "year": 2020,
+          "migrants": 1818172
+        },
+        {
+          "year": 2024,
+          "migrants": 1937044
+        }
+      ]
+    },
+    {
+      "origin": "아프가니스탄",
+      "destination": "파키스탄",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 3374973
+        },
+        {
+          "year": 1995,
+          "migrants": 1291867
+        },
+        {
+          "year": 2000,
+          "migrants": 2069977
+        },
+        {
+          "year": 2005,
+          "migrants": 1166210
+        },
+        {
+          "year": 2010,
+          "migrants": 1990641
+        },
+        {
+          "year": 2015,
+          "migrants": 1710378
+        },
+        {
+          "year": 2020,
+          "migrants": 1598223
+        },
+        {
+          "year": 2024,
+          "migrants": 1923453
+        }
+      ]
+    },
+    {
+      "origin": "폴란드",
+      "destination": "독일",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 989687
+        },
+        {
+          "year": 1995,
+          "migrants": 1100461
+        },
+        {
+          "year": 2000,
+          "migrants": 1201741
+        },
+        {
+          "year": 2005,
+          "migrants": 1299499
+        },
+        {
+          "year": 2010,
+          "migrants": 1513519
+        },
+        {
+          "year": 2015,
+          "migrants": 1718230
+        },
+        {
+          "year": 2020,
+          "migrants": 1797038
+        },
+        {
+          "year": 2024,
+          "migrants": 1883559
+        }
+      ]
+    },
+    {
+      "origin": "부르키나파소",
+      "destination": "코트디부아르",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 927902
+        },
+        {
+          "year": 1995,
+          "migrants": 1059222
+        },
+        {
+          "year": 2000,
+          "migrants": 1190543
+        },
+        {
+          "year": 2005,
+          "migrants": 1321864
+        },
+        {
+          "year": 2010,
+          "migrants": 1453184
+        },
+        {
+          "year": 2015,
+          "migrants": 1584505
+        },
+        {
+          "year": 2020,
+          "migrants": 1715826
+        },
+        {
+          "year": 2024,
+          "migrants": 1820882
+        }
+      ]
+    },
+    {
+      "origin": "인도네시아",
+      "destination": "말레이시아",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 367801
+        },
+        {
+          "year": 1995,
+          "migrants": 615621
+        },
+        {
+          "year": 2000,
+          "migrants": 863511
+        },
+        {
+          "year": 2005,
+          "migrants": 1128807
+        },
+        {
+          "year": 2010,
+          "migrants": 1540665
+        },
+        {
+          "year": 2015,
+          "migrants": 1607465
+        },
+        {
+          "year": 2020,
+          "migrants": 1693459
+        },
+        {
+          "year": 2024,
+          "migrants": 1761502
+        }
+      ]
+    },
+    {
+      "origin": "미얀마",
+      "destination": "태국",
+      "values": [
+        {
+          "year": 1990,
+          "migrants": 1106
+        },
+        {
+          "year": 1995,
+          "migrants": 1104
+        },
+        {
+          "year": 2000,
+          "migrants": 136674
+        },
+        {
+          "year": 2005,
+          "migrants": 696293
+        },
+        {
+          "year": 2010,
+          "migrants": 1255912
+        },
+        {
+          "year": 2015,
+          "migrants": 1429751
+        },
+        {
+          "year": 2020,
+          "migrants": 1576317
+        },
+        {
+          "year": 2024,
+          "migrants": 1708695
+        }
+      ]
+    }
+  ]
+}
