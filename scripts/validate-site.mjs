@@ -40,6 +40,9 @@ assert(/damageAfter=shock\*\(1-Math\.min\(\.75,adapt\*3\)\)/.test(advanced) && /
 assert(/양자간 실제 무역 흐름망/.test(html) && /SSP별 시나리오를 선택하는 구조가 아닙니다/.test(html), "미래 기후·공급망 모델의 한계 안내가 없습니다.");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 
+try { new vm.Script(api, { filename: "api.js" }); }
+catch (error) { failures.push("api.js JavaScript 문법 오류: " + error.message); }
+
 for (const [name, source] of [["systems.js", systems], ["advanced.js", advanced]]) {
   try { new vm.Script(source, { filename: name }); }
   catch (error) { failures.push(name + " JavaScript 문법 오류: " + error.message); }
