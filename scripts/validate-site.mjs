@@ -4,6 +4,7 @@ import vm from "node:vm";
 const html = readFileSync("index.html", "utf8");
 const systems = readFileSync("systems.js", "utf8");
 const advanced = readFileSync("advanced.js", "utf8");
+const api = readFileSync("api.js", "utf8");
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -52,7 +53,12 @@ assert(/outHazard/.test(html) && /outMigration/.test(html) && /outGdp/.test(html
 assert(/outMargin/.test(html) && /outSupply/.test(html) && /outAdapt/.test(html), "기업·공급망·적응정책 결과 지표가 없습니다.");
 assert(/const lane=\(\(index%7\)-3\)\*0\.42\*Math\.sin\(Math\.PI\*t\)/.test(html), "이주 경로의 교차·겹침 완화 오프셋이 없습니다.");
 assert(/실제 피해 인원이나 실제 국내·국제 이주 예측치가 아니며/.test(html), "시나리오 모델의 가정값 한계 안내가 없습니다.");
-assert(/Retry-After/.test(html) && /AbortController/.test(html) && /attempt<4/.test(html), "기후 API 재시도·시간 제한 처리가 없습니다.");
+assert(/api\.js/.test(html) && /ClimateAPI\.fetchJson/.test(html), "공통 API 관리 모듈이 메인 지도에 연결되지 않았습니다.");
+assert(/Retry-After/.test(api) && /AbortController/.test(api) && /attempt<=retries/.test(api), "공통 API 재시도·시간 제한 처리가 없습니다.");
+assert(/inflight/.test(api) && /queue\.then/.test(api) && /localStorage/.test(api), "중복 요청 방지·순차 대기열·캐시가 없습니다.");
+assert(!/\nload\(\);\s*$/.test(systems) && !/\nload\(\);\s*$/.test(advanced), "국가별/미래 기후 API가 페이지 접속 시 자동 실행됩니다.");
+assert(/ce_wb_v2_/.test(systems) && /ce_systems_climate_v3_/.test(systems), "국가별 기후·세계은행 캐시가 없습니다.");
+assert(/ce_adv_wb_v2_/.test(advanced) && /ce_cmip6_v2_/.test(advanced), "미래 기후·세계은행 캐시가 없습니다.");
 assert(/ce_era5_baseline_v2/.test(html) && /ce_era5_v2_/.test(html), "ERA5 캐시 버전 구분이 없습니다.");
 assert(/누적 거주 인구/.test(html) && /월별 신규 이동량이 아닌/.test(html), "이주 재고와 기간별 이동량의 구분 안내가 없습니다.");
 assert(!/개략 지도|기후 요인 기여분 예시|<svg viewBox/.test(html), "이전 데모 지도 또는 예시 수치가 남아 있습니다.");
