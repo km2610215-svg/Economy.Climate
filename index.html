@@ -27,7 +27,7 @@
 <div class="panel-head"><div><h2>세계 기온 편차 지도</h2><div class="sub">실제 지도 타일 · ERA5 표본 지점 자료 · 1991~2020 월별 기준값 대비</div></div><div class="map-head-right"><span class="tag" id="mapLayerTag">기온 편차</span><button class="action primary" id="migrationToggle" type="button" aria-pressed="true">↗ 이주 화살표 켜짐</button></div></div>
 <div class="map-wrap"><div id="map" aria-label="실제 세계 지도와 ERA5 기온 표본 지점"></div><div class="map-caption" id="mapCaption">지도와 기후 데이터를 불러오고 있습니다.</div></div>
 <div class="legend"><span>기온 편차</span><span class="gradient"></span><span>낮음</span><span>기준 부근</span><span>높음</span><span>● 표본 지점을 클릭하면 상세값 표시</span></div>
-<div class="sub" style="padding:9px 2px 0">↗ 화살표: 출신국(유출지) → 거주국(유입지) · UN DESA 2024 국제이주민 재고 스냅샷 · 선의 굵기는 인구 규모에 비례</div>
+<div class="sub" style="padding:9px 2px 0">↗ 화살표: 출신국(유출지) → 거주국(유입지) · UN DESA 2024 국제이주민 재고 스냅샷 · 선의 굵기는 인구 규모에 비례하며 약 1.8~13px 범위로 차이를 강조</div>
 <div class="timeline"><div class="timeline-row"><div class="date-label" id="dateLabel">불러오는 중</div><input id="monthSlider" type="range" min="0" max="1" value="1" step="1" aria-label="시뮬레이션 월 선택"><div class="actions"><button class="action" id="prevBtn" aria-label="이전 달">◀</button><button class="action primary" id="playBtn">▶ 재생</button><button class="action" id="nextBtn" aria-label="다음 달">▶</button></div></div><div class="timeline-foot"><span>1940년 1월</span><span>월 단위 · 실제 자료가 있는 기간만 표시</span><span id="endLabel">최근 자료</span></div></div>
 </section>
 <aside class="right-col">
@@ -263,7 +263,7 @@ const nodeFeatures=migrationCorridors.flatMap((f,i)=>[
 ]);
 map.addSource('migration-corridors',{type:'geojson',lineMetrics:true,data:{type:'FeatureCollection',features:flowFeatures}});
 map.addSource('migration-nodes',{type:'geojson',data:{type:'FeatureCollection',features:nodeFeatures}});
-map.addLayer({id:'migration-corridor-lines',type:'line',source:'migration-corridors',layout:{'line-cap':'round','line-join':'round'},paint:{'line-gradient':['interpolate',['linear'],['line-progress'],0,'#42d8c0',0.5,'#8be6db',1,'#ffb36b'],'line-width':['interpolate',['linear'],['get','migrants'],1500000,1.4,4000000,3.1,12000000,5.5],'line-opacity':0.82}});
+map.addLayer({id:'migration-corridor-lines',type:'line',source:'migration-corridors',layout:{'line-cap':'round','line-join':'round'},paint:{'line-gradient':['interpolate',['linear'],['line-progress'],0,'#42d8c0',0.5,'#8be6db',1,'#ffb36b'],'line-width':['interpolate',['linear'],['get','migrants'],1500000,1.8,4000000,4.5,12000000,13],'line-opacity':0.92}});
 map.addLayer({id:'migration-corridor-arrows',type:'symbol',source:'migration-corridors',layout:{'symbol-placement':'line','symbol-spacing':170,'text-field':'➤','text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],1,11,4,16],'text-rotation-alignment':'map','text-keep-upright':true,'text-allow-overlap':false,'text-ignore-placement':false},paint:{'text-color':'#fff2d8','text-halo-color':'#102b32','text-halo-width':1.8}});
 map.addLayer({id:'migration-origin-dots',type:'circle',source:'migration-nodes',filter:['==',['get','role'],'출발'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,3,5,6],'circle-color':'#45d8c3','circle-stroke-color':'#09252d','circle-stroke-width':1.5}});
 map.addLayer({id:'migration-destination-dots',type:'circle',source:'migration-nodes',filter:['==',['get','role'],'도착'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,3.5,5,7],'circle-color':'#ffb36b','circle-stroke-color':'#09252d','circle-stroke-width':1.5}});
