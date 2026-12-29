@@ -32,13 +32,14 @@ async function execute(url,options){
    let delay=header?(Number.isFinite(Number(header))?Number(header)*1000:Math.max(0,Date.parse(header)-Date.now())):2000*Math.pow(2,attempt);
    delay=Math.min(60000,Math.max(1000,delay));
    blockedUntil=Math.max(blockedUntil,Date.now()+delay);
+   if(typeof options.onRetry==='function')options.onRetry({status,attempt:attempt+1,delayMs:delay});
    lastError=new Error('HTTP '+status+' · '+Math.ceil(delay/1000)+'초 후 재시도 ('+(attempt+1)+'/'+retries+')');
   }catch(error){
    lastError=error;
    if(error&&error.name==='AbortError'&&attempt<retries){blockedUntil=Math.max(blockedUntil,Date.now()+1500*Math.pow(2,attempt));}
    else if(error&&/^HTTP /.test(error.message||'')){if(attempt>=retries)throw error;}
    else if(attempt>=retries)throw error;
-   else blockedUntil=Math.max(blockedUntil,Date.now()+1000*Math.pow(2,attempt));
+   else {const delay=1000*Math.pow(2,attempt);blockedUntil=Math.max(blockedUntil,Date.now()+delay);if(typeof options.onRetry==='function')options.onRetry({status:0,attempt:attempt+1,delayMs:delay});}
   }finally{clearTimeout(timeout);}
  }
  throw lastError||new Error('데이터 요청에 실패했습니다.');
