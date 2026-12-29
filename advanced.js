@@ -6,7 +6,8 @@ const places = {
  BRA:{name:"브라질",lat:-23.5505,lon:-46.6333},AUS:{name:"호주",lat:-33.8688,lon:151.2093},
  ZAF:{name:"남아프리카공화국",lat:-25.7461,lon:28.1881},NGA:{name:"나이지리아",lat:6.5244,lon:3.3792}
 };
-const state={stats:{},climate:null,foodRisk:30,supplyRisk:30,companyProfit:0,policyCost:0};
+const state={stats:{},climate:null,loadedCountry:null,foodRisk:30,supplyRisk:30,companyProfit:0,policyCost:0};
+let loadSequence=0;
 const number=n=>Number.isFinite(n)?new Intl.NumberFormat("ko-KR",{maximumFractionDigits:1}).format(n):"자료 없음";
 const val=id=>Number($(id).value)||0;
 const show=(id,v)=>$(id).textContent=v;
@@ -44,7 +45,15 @@ function networkCalc(){
  const origin=$("networkOrigin").value,shock=val("networkShock")/100,score={};
  Object.entries(networkCountries).forEach(([k,v])=>score[k]=Math.min(100,v.food*.34+v.trade*.18+18));
  score[origin]=Math.min(100,score[origin]+shock*62);
- for(let pass=0;pass<3;pass++){networkEdges.forEach(([a,b,w])=>{if(a===origin)score[b]=Math.min(100,score[b]+shock*w*networkCountries[a].trade*.38);if(b===origin)score[a]=Math.min(100,score[a]+shock*w*networkCountries[b].trade*.24);if(pass>0){score[b]=Math.min(100,score[b]+score[a]*w*.075);score[a]=Math.min(100,score[a]+score[b]*w*.035);}});}
+ for(let pass=0;pass<3;pass++){
+  const previous={...score},delta=Object.fromEntries(Object.keys(score).map(k=>[k,0]));
+  networkEdges.forEach(([a,b,w])=>{
+   if(pass===0&&a===origin)delta[b]+=shock*w*networkCountries[a].trade*.38;
+   if(pass===0&&b===origin)delta[a]+=shock*w*networkCountries[b].trade*.24;
+   if(pass>0){delta[b]+=previous[a]*w*.075;delta[a]+=previous[b]*w*.035;}
+  });
+  Object.keys(score).forEach(k=>score[k]=Math.min(100,previous[k]+delta[k]));
+ }
  const entries=Object.entries(score),spill=entries.filter(([k])=>k!==origin),mean=spill.reduce((s,x)=>s+x[1],0)/spill.length,high=spill.filter(x=>x[1]>=55).length,total=entries.reduce((s,x)=>s+x[1],0)/entries.length,W=760,H=260;
  const lines=networkEdges.map(([a,b,w])=>{const A=networkCountries[a],B=networkCountries[b];return '<line x1="'+A.x/100*W+'" y1="'+A.y/100*H+'" x2="'+B.x/100*W+'" y2="'+B.y/100*H+'" stroke="#6c9b9a" stroke-opacity="'+(.25+w*.45)+'" stroke-width="'+(1+w*2)+'"><title>'+A.name+' ↔ '+B.name+' · 가정 연결 가중치 '+w+'</title></line>';}).join("");
  const nodes=Object.entries(networkCountries).map(([k,v])=>{const s=score[k],r=7+s*.13,fill=s>=65?"#ff7474":s>=45?"#ffad69":"#68e0c0";return '<g><circle cx="'+v.x/100*W+'" cy="'+v.y/100*H+'" r="'+r+'" fill="'+fill+'" stroke="#e8f2f1" stroke-width="1.3"/><text x="'+v.x/100*W+'" y="'+(v.y/100*H-12)+'" text-anchor="middle" fill="#e8f2f1" font-size="12">'+v.name+'</text><text x="'+v.x/100*W+'" y="'+(v.y/100*H+4)+'" text-anchor="middle" fill="#071820" font-size="9" font-weight="700">'+Math.round(s)+'</text></g>';}).join("");
@@ -52,6 +61,8 @@ function networkCalc(){
  show("networkDirect",number(score[origin])+"/100");show("networkSpillover",number(mean)+"/100");show("networkHigh",high+"개국");show("networkTotal",number(total)+"/100");show("networkStatus",networkCountries[origin].name+" 충격의 3단계 모형 파급효과");
 }
 function aiRiskAnalysis(){
+ const code=$("aiCountry").value;
+ if(!state.climate||state.loadedCountry!==code){show("aiStatus","선택 국가의 기후·경제 자료를 먼저 불러와야 합니다.");return;}
  const c=state.climate,climateScore=c?Math.min(100,Math.max(0,Math.max(0,c.deltaTemp)*22+Math.max(0,c.deltaRain<0?-c.deltaRain:0)*.35+Math.max(0,c.future.hot-c.base.hot)*1.1)):35;
  const food=state.foodRisk||35,supply=state.supplyRisk||35,downtime=val("downtimeShare"),business=Math.min(100,downtime*1.25+val("energyShare")*.55+climateScore*.28),overall=Math.round(climateScore*.32+food*.28+supply*.24+business*.16);
  const drivers=[["기후 물리 위험",climateScore],["식량 안보 취약성",food],["공급망 집중·대체조달 취약성",supply],["기업 생산·에너지 노출",business]].sort((a,b)=>b[1]-a[1]),rec=[];
@@ -64,7 +75,7 @@ function aiRiskAnalysis(){
  show("aiOverall",overall+"/100 · "+band);show("aiClimate",number(climateScore)+"/100");show("aiFood",number(food)+"/100");show("aiSupply",number(supply)+"/100");show("aiBusiness",number(business)+"/100");
  $("aiDrivers").innerHTML=drivers.map(x=>'<div class="list-row"><b>'+x[0]+'</b><span>'+number(x[1])+'/100</span></div>').join("");
  $("aiRecommendations").innerHTML=rec.map((s,i)=>'<div class="list-row"><b>'+(i+1)+'. '+s+'</b></div>').join("");
- show("aiStatus",places[$("aiCountry").value].name+" · 설명 가능한 규칙 기반 분석 완료");
+ show("aiStatus",places[code].name+" · "+state.climate.model+" · 설명 가능한 규칙 기반 분석 완료");
 }
 function interpolate(a,b,t){return a+(b-a)*t;}
 function longHorizon(){
@@ -81,14 +92,17 @@ $("longSsp").addEventListener("change",longHorizon);$("longAdapt").addEventListe
 networkCalc();longHorizon();
 
 async function load(){
+ const requestId=++loadSequence;
  const code=$("advCountry").value,place=places[code],model=$("advModel").value;
- $("loadAdvanced").disabled=true;show("advStatus","World Bank와 CMIP6 자료 조회 중…");
+ state.loadedCountry=null;
+ $("loadAdvanced").disabled=true;show("advStatus","World Bank와 CMIP6 자료 조회 중…");show("aiStatus","선택 국가의 자료를 조회 중입니다.");
  try{
   const ids=["AG.YLD.CREL.KG","NV.AGR.TOTL.ZS","AG.PRD.FOOD.XD","TM.VAL.FOOD.ZS.UN","NE.TRD.GNFS.ZS"];
   const results=await Promise.allSettled([...ids.map(id=>wb(code,id)),climate(place,model)]);
   const keys=["yield","agShare","foodIndex","foodImport","trade"];
   keys.forEach((key,i)=>{const r=results[i],item=r.status==="fulfilled"?r.value:null;state.stats[key]=item;});
-  const c=results[5];if(c.status!=="fulfilled")throw c.reason;state.climate=c.value;
+  if(requestId!==loadSequence)return;
+  const c=results[5];if(c.status!=="fulfilled")throw c.reason;state.climate=c.value;state.loadedCountry=code;
   show("advYield",state.stats.yield?number(state.stats.yield.value)+" kg/ha ("+state.stats.yield.year+")":"자료 없음");
   show("advAgShare",state.stats.agShare?number(state.stats.agShare.value)+"% ("+state.stats.agShare.year+")":"자료 없음");
   show("advFoodIndex",state.stats.foodIndex?number(state.stats.foodIndex.value)+" ("+state.stats.foodIndex.year+")":"자료 없음");
@@ -100,8 +114,8 @@ async function load(){
   show("advRainChange",(state.climate.deltaRain>=0?"+":"")+number(state.climate.deltaRain)+"%");
   show("advStatus",place.name+" · "+model+" · 모델 "+state.climate.base.years+"/"+state.climate.future.years+"개 연도 집계 완료");
   calculateAll();
- }catch(e){console.error(e);show("advStatus","조회 실패: "+e.message);}
- finally{$("loadAdvanced").disabled=false;}
+ }catch(e){console.error(e);if(requestId===loadSequence)show("advStatus","조회 실패: "+e.message);}
+ finally{if(requestId===loadSequence){$("loadAdvanced").disabled=false;if(state.loadedCountry!==code)show("aiStatus","선택 국가의 자료를 불러오지 못했습니다. 다시 조회하세요.");}}
 }
 function calculateAll(){
  const c=state.climate;
@@ -131,15 +145,17 @@ function runPolicy(){
  const shock=Math.min(.8,downtime+climateStress/100*.12);
  const before=revenue*(.12-shock-energy*.25);
  const carbonCost=revenue*energy*(tax/200)*.35;
- const adaptCost=revenue*adapt,subsidyCost=revenue*subsidy*.3,reliefCost=revenue*shock*relief;
- const damageAfter=shock*(1-Math.min(.75,adapt*3+relief*.25));
+ const adaptCost=revenue*adapt,subsidyCost=revenue*subsidy*.3;
+ const damageAfter=shock*(1-Math.min(.75,adapt*3));
+ const reliefCost=revenue*damageAfter*relief;
  const after=revenue*(.12-damageAfter-energy*.25)-carbonCost-adaptCost+reliefCost;
  const foodAfter=Math.max(0,state.foodRisk*(1-Math.min(.65,adapt*1.5+subsidy*.8)));
  const supplyAfter=Math.max(0,state.supplyRisk*(1-Math.min(.65,adapt*1.2+relief*.25)));
  show("policyProfitBefore",number(before));show("policyProfitAfter",number(after));
  show("policyFoodRisk",number(foodAfter)+"/100");show("policySupplyRisk",number(supplyAfter)+"/100");
- show("policyCost",number(adaptCost+subsidyCost+reliefCost));
- state.policyCost=adaptCost+subsidyCost+reliefCost;
+ const totalPolicyAndAdaptationCost=adaptCost+subsidyCost+reliefCost;
+ show("policyCost",number(totalPolicyAndAdaptationCost));
+ state.policyCost=totalPolicyAndAdaptationCost;
 }
 function updateLabels(){
  [["cropSensitivity","cropSensitivityValue","%"],["foodImportDependence","foodImportValue","%"],["energyShare","energyShareValue","%"],["downtimeShare","downtimeValue","%"],["supplierConcentration","supplierValue","%"],["substitutionCapacity","substitutionValue","%"],["carbonTax","carbonTaxValue",""],["adaptInvest","adaptInvestValue","%"],["farmSupport","farmSupportValue","%"],["reliefSupport","reliefValue","%"]].forEach(([id,out,suffix])=>show(out,val(id)+suffix));
@@ -149,6 +165,8 @@ function reset(){
  Object.entries(defaults).forEach(([id,v])=>$(id).value=v);calculateAll();
 }
 ["cropSensitivity","foodImportDependence","companyRevenue","energyShare","downtimeShare","supplierConcentration","substitutionCapacity","carbonTax","adaptInvest","farmSupport","reliefSupport"].forEach(id=>$(id).addEventListener("input",calculateAll));
+$("advCountry").addEventListener("change",()=>{$("aiCountry").value=$("advCountry").value;load();});
+$("aiCountry").addEventListener("change",()=>{$("advCountry").value=$("aiCountry").value;load();});
 $("loadAdvanced").addEventListener("click",load);
 $("runPolicy").addEventListener("click",runPolicy);
 $("resetPolicy").addEventListener("click",reset);
