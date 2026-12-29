@@ -4,6 +4,7 @@ import vm from "node:vm";
 const html = readFileSync("index.html", "utf8");
 const systems = readFileSync("systems.js", "utf8");
 const advanced = readFileSync("advanced.js", "utf8");
+const migrationData = JSON.parse(readFileSync("data/migration-stock.json", "utf8"));
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -18,7 +19,8 @@ assert(/migration-corridor-lines/.test(html) && /migration-corridor-arrows/.test
 assert(/buildCurvedRoute/.test(html) && /Math\.sin\(\(1-t\)\*angular\)/.test(html), "이주 경로의 곡선 대권 보간 계산이 없습니다.");
 assert(/migration-origin-dots/.test(html) && /migration-destination-dots/.test(html), "이주 출발·도착 지점 표시 레이어가 없습니다.");
 assert(/lineMetrics:true/.test(html) && /line-gradient/.test(html), "이주 경로의 선형 색상 그라데이션 설정이 없습니다.");
-assert(/origin:'멕시코',destination:'미국'/.test(html), "UN DESA 2024 국제이주 경로 데이터가 없습니다.");
+assert(/data\\/migration-stock\\.json/.test(html) && /pchipValue/.test(html) && migrationData.corridors.length === 20 && migrationData.years.join(",") === "1990,1995,2000,2005,2010,2015,2020,2024", "UN DESA 양자간 이주 재고 시계열 또는 보간 연결이 없습니다.");
+assert(/updateMigrationForDate\\(selectedIndex\\)/.test(html) && /setData\\(\\{type:\\'FeatureCollection\',features:flowFeatures\\}\\)/.test(html), "날짜 선택에 따른 이주 경로 GeoJSON 갱신이 없습니다.");
 assert(/migrationToggle/.test(html) && /setLayoutProperty/.test(html), "이주 화살표 표시 전환 기능이 없습니다.");
 assert(/scenarioLab/.test(html) && /runIntegratedScenario/.test(html), "7개 영역 통합 시나리오 계산기가 없습니다.");
 assert(/systems\.js/.test(html) && /id="systemsLab"/.test(html), "기후·인구·경제 대시보드가 연결되지 않았습니다.");
@@ -54,7 +56,7 @@ assert(/const lane=\(\(index%7\)-3\)\*0\.42\*Math\.sin\(Math\.PI\*t\)/.test(html
 assert(/실제 피해 인원이나 실제 국내·국제 이주 예측치가 아니며/.test(html), "시나리오 모델의 가정값 한계 안내가 없습니다.");
 assert(/Retry-After/.test(html) && /AbortController/.test(html) && /attempt<4/.test(html), "기후 API 재시도·시간 제한 처리가 없습니다.");
 assert(/ce_era5_baseline_v2/.test(html) && /ce_era5_v2_/.test(html), "ERA5 캐시 버전 구분이 없습니다.");
-assert(/누적 거주 인구/.test(html) && /월별 신규 이동량이 아닌/.test(html), "이주 재고와 기간별 이동량의 구분 안내가 없습니다.");
+assert(/국제이주민 재고/.test(html) && /월별 신규 이동량/.test(html) && /기후 원인별 이동량/.test(html), "이주 재고와 기간별 이동량·기후 원인 구분 안내가 없습니다.");
 assert(!/개략 지도|기후 요인 기여분 예시|<svg viewBox/.test(html), "이전 데모 지도 또는 예시 수치가 남아 있습니다.");
 
 const duplicateIds = ids.filter((id, i) => ids.indexOf(id) !== i);
