@@ -19,8 +19,8 @@ assert(/migration-corridor-lines/.test(html) && /migration-corridor-arrows/.test
 assert(/buildCurvedRoute/.test(html) && /Math\.sin\(\(1-t\)\*angular\)/.test(html), "이주 경로의 곡선 대권 보간 계산이 없습니다.");
 assert(/migration-origin-dots/.test(html) && /migration-destination-dots/.test(html), "이주 출발·도착 지점 표시 레이어가 없습니다.");
 assert(/lineMetrics:true/.test(html) && /line-gradient/.test(html), "이주 경로의 선형 색상 그라데이션 설정이 없습니다.");
-assert(/data\\/migration-stock\\.json/.test(html) && /pchipValue/.test(html) && migrationData.corridors.length === 20 && migrationData.years.join(",") === "1990,1995,2000,2005,2010,2015,2020,2024", "UN DESA 양자간 이주 재고 시계열 또는 보간 연결이 없습니다.");
-assert(/updateMigrationForDate\\(selectedIndex\\)/.test(html) && /setData\\(\\{type:\\'FeatureCollection\',features:flowFeatures\\}\\)/.test(html), "날짜 선택에 따른 이주 경로 GeoJSON 갱신이 없습니다.");
+assert(html.includes("data/migration-stock.json") && html.includes("pchipValue") && migrationData.corridors.length === 20 && migrationData.years.join(",") === "1990,1995,2000,2005,2010,2015,2020,2024", "UN DESA 양자간 이주 재고 시계열 또는 보간 연결이 없습니다.");
+assert(html.includes("updateMigrationForDate(selectedIndex)") && html.includes("setData({type:'FeatureCollection',features:flowFeatures})"), "날짜 선택에 따른 이주 경로 GeoJSON 갱신이 없습니다.");
 assert(/migrationToggle/.test(html) && /setLayoutProperty/.test(html), "이주 화살표 표시 전환 기능이 없습니다.");
 assert(/scenarioLab/.test(html) && /runIntegratedScenario/.test(html), "7개 영역 통합 시나리오 계산기가 없습니다.");
 assert(/systems\.js/.test(html) && /id="systemsLab"/.test(html), "기후·인구·경제 대시보드가 연결되지 않았습니다.");
