@@ -29,8 +29,8 @@ async function fetchWithRetry(url,options={},label="데이터 API"){
 }
 async function wb(code,indicator){
  const url=`https://api.worldbank.org/v2/country/${code}/indicator/${indicator}?format=json&per_page=70`;
- const response=await fetchWithRetry(url,{headers:{Accept:"application/json"}},"World Bank API");
- const data=await response.json();if(!Array.isArray(data)||!Array.isArray(data[1]))return null;
+ const data=await window.ClimateDataManager.json(url,{cacheKey:"worldbank-"+code+"-"+indicator,ttlMs:30*24*60*60*1000,label:"World Bank API",options:{headers:{Accept:"application/json"}}});
+ if(!Array.isArray(data)||!Array.isArray(data[1]))return null;
  const row=data[1].find(x=>x.value!==null);return row?{value:Number(row.value),year:row.date}:null;
 }
 async function climate(place,model){
@@ -38,8 +38,8 @@ async function climate(place,model){
  try{const cached=localStorage.getItem(cacheKey);if(cached)return JSON.parse(cached);}catch(e){}
  const url=new URL("https://climate-api.open-meteo.com/v1/climate");
  url.search=new URLSearchParams({latitude:place.lat,longitude:place.lon,start_date:"1995-01-01",end_date:"2050-12-31",models:model,daily:"temperature_2m_mean,temperature_2m_max,precipitation_sum"}).toString();
- const response=await fetchWithRetry(url,{},"CMIP6 기후 API");
- const data=await response.json();if(!data.daily?.time)throw new Error("CMIP6 일별 자료를 받지 못했습니다.");
+ const data=await window.ClimateDataManager.json(url.toString(),{cacheKey:"cmip6-"+place.lat+"-"+place.lon+"-"+model,ttlMs:180*24*60*60*1000,label:"CMIP6 기후 API"});
+ if(!data.daily?.time)throw new Error("CMIP6 일별 자료를 받지 못했습니다.");
  const d=data.daily,groups=new Map();
  for(let i=0;i<d.time.length;i++){
   const year=Number(d.time[i].slice(0,4));if(!groups.has(year))groups.set(year,{t:[],hot:0,rain:0,days:0});
