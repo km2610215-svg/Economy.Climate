@@ -18,10 +18,23 @@ async function getWorldBank(code,indicator){
  return row?{value:Number(row.value),year:row.date}:null;
 }
 async function climateData(country,year){
+ const cacheKey="ce_systems_climate_v2_"+country.lat+"_"+country.lon+"_"+year;
+ try{const cached=localStorage.getItem(cacheKey);if(cached)return JSON.parse(cached);}catch(e){}
  const url=new URL("https://archive-api.open-meteo.com/v1/archive");
  url.search=new URLSearchParams({latitude:country.lat,longitude:country.lon,start_date:"1991-01-01",end_date:"2024-12-31",daily:"temperature_2m_max,precipitation_sum",timezone:"UTC"}).toString();
- const response=await fetch(url);
- if(!response.ok)throw new Error("기후 API HTTP "+response.status);
+ let response,lastError;
+ for(let attempt=0;attempt<4;attempt++){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+  try{response=await fetch(url,{signal:controller.signal});}catch(error){lastError=error;}finally{clearTimeout(timeout);}
+  if(response?.ok)break;
+  const status=response?.status;
+  if(status&&![429,500,502,503,504].includes(status))throw new Error("기후 API HTTP "+status);
+  if(attempt===3)throw new Error(status?"기후 API HTTP "+status:"기후 API 연결 시간 초과 또는 네트워크 오류");
+  const retryAfter=Number(response?.headers?.get("Retry-After"));
+  const waitMs=retryAfter>0?Math.min(retryAfter*1000,60000):[4000,10000,20000][attempt];
+  set("systemsStatus",status===429?"요청이 많아 "+Math.ceil(waitMs/1000)+"초 후 다시 조회합니다…":"기후 서버 응답 대기 중 · 재시도 "+(attempt+1)+"/3");
+  await new Promise(resolve=>setTimeout(resolve,waitMs));
+ }
  const json=await response.json(),daily=json.daily;
  if(!daily||!daily.time)throw new Error("기후 일별 자료가 없습니다.");
  const rows=daily.time.map((date,i)=>({date,year:Number(date.slice(0,4)),t:daily.temperature_2m_max[i],p:daily.precipitation_sum[i]}));
@@ -35,7 +48,9 @@ async function climateData(country,year){
  const p95=wetBase[Math.floor(.95*(wetBase.length-1))]||0;
  const precip=target.reduce((s,x)=>s+x.p,0);
  let run=0,maxRun=0;for(const x of target){run=x.p<1?run+1:0;maxRun=Math.max(maxRun,run);}
- return {heat:target.filter(x=>Number.isFinite(x.t)&&x.t>=35).length,precip,anom:(precip/baseline-1)*100,dry:maxRun,flood:target.filter(x=>x.p>p95&&x.p>=1).length,p95};
+ const result={heat:target.filter(x=>Number.isFinite(x.t)&&x.t>=35).length,precip,anom:(precip/baseline-1)*100,dry:maxRun,flood:target.filter(x=>x.p>p95&&x.p>=1).length,p95};
+ try{localStorage.setItem(cacheKey,JSON.stringify(result));}catch(e){}
+ return result;
 }
 async function load(){
  const code=$("sysCountry").value,year=Number($("sysYear").value),country=countries[code];
@@ -65,4 +80,4 @@ async function load(){
  finally{$("loadSystems").disabled=false;}
 }
 $("loadSystems").addEventListener("click",load);
-load();
+// 초기 자동 조회를 제거해 페이지 진입 시 다른 기후 API 요청과 겹치지 않도록 한다.
