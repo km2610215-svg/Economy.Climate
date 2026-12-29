@@ -19,7 +19,7 @@ assert(/migration-corridor-lines/.test(html) && /migration-corridor-arrows/.test
 assert(/buildCurvedRoute/.test(html) && /Math\.sin\(\(1-t\)\*angular\)/.test(html), "이주 경로의 곡선 대권 보간 계산이 없습니다.");
 assert(/migration-origin-dots/.test(html) && /migration-destination-dots/.test(html), "이주 출발·도착 지점 표시 레이어가 없습니다.");
 assert(/lineMetrics:true/.test(html) && /line-gradient/.test(html), "이주 경로의 선형 색상 그라데이션 설정이 없습니다.");
-const widthMatch = html.match(/'line-width':\\['interpolate',\\['linear'\\],\\['get','migrants'\\],([\\d.,]+)\\]/);
+const widthMatch = html.match(/'line-width':\s*\['interpolate',\s*\['linear'\],\s*\['get','migrants'\],([\d.,]+)\]/);
 const widthStops = widthMatch ? widthMatch[1].split(",").map(Number) : [];
 const widthPairs = [];
 for (let i = 0; i + 1 < widthStops.length; i += 2) widthPairs.push([widthStops[i], widthStops[i + 1]]);
