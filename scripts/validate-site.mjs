@@ -4,6 +4,7 @@ import vm from "node:vm";
 const html = readFileSync("index.html", "utf8");
 const systems = readFileSync("systems.js", "utf8");
 const advanced = readFileSync("advanced.js", "utf8");
+const apiCache = readFileSync("api-cache.js", "utf8");
 const migrationData = JSON.parse(readFileSync("data/migration-stock.json", "utf8"));
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
@@ -47,7 +48,7 @@ assert(/damageAfter=shock\*\(1-Math\.min\(\.75,adapt\*3\)\)/.test(advanced) && /
 assert(/양자간 실제 무역 흐름망/.test(html) && /SSP별 시나리오를 선택하는 구조가 아닙니다/.test(html), "미래 기후·공급망 모델의 한계 안내가 없습니다.");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 
-for (const [name, source] of [["systems.js", systems], ["advanced.js", advanced]]) {
+for (const [name, source] of [["api-cache.js", apiCache], ["systems.js", systems], ["advanced.js", advanced]]) {
   try { new vm.Script(source, { filename: name }); }
   catch (error) { failures.push(name + " JavaScript 문법 오류: " + error.message); }
   const refs = [...source.matchAll(/\$\("([^"]+)"\)/g)].map(m => m[1]);
@@ -60,7 +61,8 @@ assert(/outHazard/.test(html) && /outMigration/.test(html) && /outGdp/.test(html
 assert(/outMargin/.test(html) && /outSupply/.test(html) && /outAdapt/.test(html), "기업·공급망·적응정책 결과 지표가 없습니다.");
 assert(/const lane=\(\(index%7\)-3\)\*0\.42\*Math\.sin\(Math\.PI\*t\)/.test(html), "이주 경로의 교차·겹침 완화 오프셋이 없습니다.");
 assert(/실제 피해 인원이나 실제 국내·국제 이주 예측치가 아니며/.test(html), "시나리오 모델의 가정값 한계 안내가 없습니다.");
-assert(/Retry-After/.test(html) && /AbortController/.test(html) && /attempt<4/.test(html), "기후 API 재시도·시간 제한 처리가 없습니다.");
+assert(/ClimateDataManager/.test(html) && /MAX_CONCURRENT=2/.test(apiCache) && /Retry-After/.test(apiCache) && /AbortController/.test(apiCache) && /attempt<4/.test(apiCache), "공통 API 요청 큐·재시도·시간 제한 처리가 없습니다.");
+assert(/worldbank-/.test(systems) && /worldbank-/.test(advanced) && /systems-era5-daily-/.test(systems) && /cmip6-/.test(advanced), "외부 API 응답 캐시 키가 연결되지 않았습니다.");
 assert(/ce_era5_baseline_v2/.test(html) && /ce_era5_v2_/.test(html), "ERA5 캐시 버전 구분이 없습니다.");
 assert(/국제이주민 재고/.test(html) && /월별 신규 이동량/.test(html) && /기후 원인별 이동량/.test(html), "이주 재고와 기간별 이동량·기후 원인 구분 안내가 없습니다.");
 assert(!/개략 지도|기후 요인 기여분 예시|<svg viewBox/.test(html), "이전 데모 지도 또는 예시 수치가 남아 있습니다.");
