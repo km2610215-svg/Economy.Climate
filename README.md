@@ -66,7 +66,7 @@ GitHub Pages 배포:
 3. main 브랜치에 push하면 .github/workflows/pages.yml이 자동 배포합니다.
 4. Actions의 배포 작업이 성공한 뒤 사이트를 확인합니다.
 
-예상 주소: https://yjh31415.github.io/Climate.Economy/
+예상 주소: https://km2610215-svg.github.io/Economy.Climate/
 
 ## 기술적 주의
 
