@@ -61,7 +61,7 @@ assert(/outHazard/.test(html) && /outMigration/.test(html) && /outGdp/.test(html
 assert(/outMargin/.test(html) && /outSupply/.test(html) && /outAdapt/.test(html), "기업·공급망·적응정책 결과 지표가 없습니다.");
 assert(/const lane=\(\(index%7\)-3\)\*0\.42\*Math\.sin\(Math\.PI\*t\)/.test(html), "이주 경로의 교차·겹침 완화 오프셋이 없습니다.");
 assert(/실제 피해 인원이나 실제 국내·국제 이주 예측치가 아니며/.test(html), "시나리오 모델의 가정값 한계 안내가 없습니다.");
-assert(/ClimateDataManager/.test(html) && /MAX_CONCURRENT=2/.test(apiCache) && /Retry-After/.test(apiCache) && /AbortController/.test(apiCache) && /attempt<4/.test(apiCache), "공통 API 요청 큐·재시도·시간 제한 처리가 없습니다.");
+assert(/api-cache\.js/.test(html) && /ClimateDataManager/.test(apiCache) && /MAX_CONCURRENT=2/.test(apiCache) && /Retry-After/.test(apiCache) && /AbortController/.test(apiCache) && /attempt<4/.test(apiCache), "공통 API 요청 큐·재시도·시간 제한 처리가 없습니다.");
 assert(/worldbank-/.test(systems) && /worldbank-/.test(advanced) && /systems-era5-daily-/.test(systems) && /cmip6-/.test(advanced), "외부 API 응답 캐시 키가 연결되지 않았습니다.");
 assert(/loadEra5Dataset/.test(html) && /era5-monthly\.json/.test(html) && !/fetchJson\(apiUrl/.test(html), "날짜 변경 시 ERA5 API를 직접 요청하지 않는 정적 자료 연결이 없습니다.");
 assert(/국제이주민 재고/.test(html) && /월별 신규 이동량/.test(html) && /기후 원인별 이동량/.test(html), "이주 재고와 기간별 이동량·기후 원인 구분 안내가 없습니다.");
