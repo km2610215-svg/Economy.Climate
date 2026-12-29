@@ -1,0 +1,34 @@
+name: Update ERA5 monthly archive
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 10 * *"
+permissions:
+  contents: write
+concurrency:
+  group: era5-data-update
+  cancel-in-progress: false
+jobs:
+  update-era5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: ERA5 월별 자료 수집
+        run: node scripts/update-era5-data.mjs
+      - name: 변경된 자료 커밋
+        run: |
+          if git diff --quiet -- data/era5-monthly.json; then
+            echo "ERA5 자료 변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/era5-monthly.json
+          git commit -m "Update monthly ERA5 archive"
+          git push
