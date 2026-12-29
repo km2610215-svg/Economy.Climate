@@ -38,7 +38,7 @@
 <span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:7.8px solid #42d8c0"></i>500만</span>
 <span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:10px solid #42d8c0"></i>1,000만</span>
 </div>
-<div class="timeline"><div class="timeline-row"><div class="date-label" id="dateLabel">불러오는 중</div><input id="monthSlider" type="range" min="0" max="1" value="1" step="1" aria-label="시뮬레이션 월 선택"><div class="actions"><button class="action" id="prevBtn" aria-label="이전 달">◀</button><button class="action primary" id="playBtn">▶ 재생</button><button class="action" id="nextBtn" aria-label="다음 달">▶</button></div></div><div class="timeline-foot"><span>1940년 1월</span><span>월 단위 · 실제 자료가 있는 기간만 표시</span><span id="endLabel">최근 자료</span></div></div>
+<div class="timeline"><div class="timeline-row"><div class="date-label" id="dateLabel">불러오는 중</div><input id="monthSlider" type="range" min="0" max="1" value="1" step="1" aria-label="시뮬레이션 월 선택"><div class="actions"><button class="action" id="prevBtn" aria-label="이전 달">◀</button><button class="action primary" id="playBtn">▶ 재생</button><button class="action" id="nextBtn" aria-label="다음 달">▶</button></div></div><div class="timeline-foot"><span>1940년 1월</span><span>월 단위 · 실제 자료가 있는 기간만 표시</span><span id="endLabel">최근 자료</span></div></div><div class="sub" style="margin-top:8px">ERA5 요청 방식: 첫 접속 시 1991~2020 기준 평년 자료를 1회 조회합니다. 날짜 슬라이더를 움직이는 동안에는 이주 경로만 갱신하고, 손을 놓았을 때 선택한 월의 기후 자료를 조회합니다. 이미 조회한 월과 평년값은 브라우저 IndexedDB에 저장되어 다시 열 때 재요청하지 않습니다. 새 월을 빠르게 선택하면 이전 요청은 취소합니다.</div>
 </section>
 <aside class="right-col">
 <section class="panel detail"><div class="sub">선택한 표본 지점</div><h3 id="placeName">세계 표본 지점</h3><div class="detail-value" id="pointTemp">—</div><div class="detail-meta" id="pointMeta">지도에서 점을 선택하세요.</div><div class="stat-grid"><div class="stat"><small>기준 평년 기온</small><b id="pointNormal">—</b></div><div class="stat"><small>평년 대비 편차</small><b id="pointAnomaly">—</b></div></div></section>
@@ -187,7 +187,7 @@ function setStatus(s,err){$('connectionStatus').textContent=(err?'● ':'● ')+
 function notify(s){const el=$('toast');el.textContent=s;el.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.display='none',2200);}
 function apiUrl(start,end){const lats=points.map(p=>p.lat).join(','),lons=points.map(p=>p.lon).join(',');return 'https://archive-api.open-meteo.com/v1/archive?latitude='+encodeURIComponent(lats)+'&longitude='+encodeURIComponent(lons)+'&start_date='+start+'&end_date='+end+'&daily=temperature_2m_mean&timezone=UTC&temperature_unit=celsius&models=era5';}
 let activeMonthController=null;
-let monthRequestInProgress=false;
+
 function abortActiveMonthRequest(){if(activeMonthController){activeMonthController.abort();activeMonthController=null;}requestSeq++;}
 async function fetchJson(url,externalSignal){
  let lastError;
@@ -257,7 +257,7 @@ async function loadMonth(i){
  selectedIndex=Math.max(minIndex,Math.min(maxIndex,i));
  $('monthSlider').value=selectedIndex;$('dateLabel').textContent=fmtDate(selectedIndex);updateMigrationForDate(selectedIndex);
  $('dataState').textContent='조회 중';$('dataCoverage').textContent=dateKey(selectedIndex)+' ERA5 자료 확인 중';setStatus('ERA5 자료 확인 중');
- monthRequestInProgress=true;
+
  try{
   const key='month-'+dateKey(selectedIndex)+'-v3';
   let data=monthCache.get(dateKey(selectedIndex))||await readEra5Cache(key);
@@ -291,7 +291,7 @@ async function loadMonth(i){
   throw e;
  }finally{
   if(activeMonthController===controller)activeMonthController=null;
-  if(seq===requestSeq)monthRequestInProgress=false;
+
  }
 }
 
