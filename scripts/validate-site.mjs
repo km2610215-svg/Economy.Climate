@@ -70,7 +70,7 @@ const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m 
 assert(inlineScripts.length === 1, "인라인 애플리케이션 스크립트 수가 예상과 다릅니다.");
 for (const [i, source] of inlineScripts.entries()) {
   try { new vm.Script(source, { filename: "index.inline-" + i + ".js" }); }
-  catch (error) { failures.push("JavaScript 문법 오류: " + error.message); }
+  catch (error) { failures.push("JavaScript 문법 오류: " + (error.stack || error.message)); }
 }
 
 if (failures.length) {
