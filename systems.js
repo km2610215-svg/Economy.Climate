@@ -10,9 +10,7 @@ const fmt=n=>Number.isFinite(n)?new Intl.NumberFormat("ko-KR",{maximumFractionDi
 const set=(id,value)=>$(id).textContent=value;
 async function getWorldBank(code,indicator){
  const url=`https://api.worldbank.org/v2/country/${code}/indicator/${indicator}?format=json&per_page=70`;
- const response=await fetch(url,{headers:{Accept:"application/json"}});
- if(!response.ok)throw new Error("World Bank API HTTP "+response.status);
- const data=await response.json();
+ const data=await window.ClimateDataManager.json(url,{cacheKey:"worldbank-"+code+"-"+indicator,ttlMs:30*24*60*60*1000,label:"World Bank API",options:{headers:{Accept:"application/json"}}});
  if(!Array.isArray(data)||!Array.isArray(data[1]))return null;
  const row=data[1].find(x=>x.value!==null);
  return row?{value:Number(row.value),year:row.date}:null;
@@ -22,20 +20,8 @@ async function climateData(country,year){
  try{const cached=localStorage.getItem(cacheKey);if(cached)return JSON.parse(cached);}catch(e){}
  const url=new URL("https://archive-api.open-meteo.com/v1/archive");
  url.search=new URLSearchParams({latitude:country.lat,longitude:country.lon,start_date:"1991-01-01",end_date:"2024-12-31",daily:"temperature_2m_max,precipitation_sum",timezone:"UTC"}).toString();
- let response,lastError;
- for(let attempt=0;attempt<4;attempt++){
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
-  try{response=await fetch(url,{signal:controller.signal});}catch(error){lastError=error;}finally{clearTimeout(timeout);}
-  if(response?.ok)break;
-  const status=response?.status;
-  if(status&&![429,500,502,503,504].includes(status))throw new Error("기후 API HTTP "+status);
-  if(attempt===3)throw new Error(status?"기후 API HTTP "+status:"기후 API 연결 시간 초과 또는 네트워크 오류");
-  const retryAfter=Number(response?.headers?.get("Retry-After"));
-  const waitMs=retryAfter>0?Math.min(retryAfter*1000,60000):[4000,10000,20000][attempt];
-  set("systemsStatus",status===429?"요청이 많아 "+Math.ceil(waitMs/1000)+"초 후 다시 조회합니다…":"기후 서버 응답 대기 중 · 재시도 "+(attempt+1)+"/3");
-  await new Promise(resolve=>setTimeout(resolve,waitMs));
- }
- const json=await response.json(),daily=json.daily;
+ const raw=await window.ClimateDataManager.json(url.toString(),{cacheKey:"systems-era5-daily-"+country.lat+"-"+country.lon+"-1991-2024",ttlMs:180*24*60*60*1000,label:"Open-Meteo ERA5 API"});
+ const json=raw,daily=json.daily;
  if(!daily||!daily.time)throw new Error("기후 일별 자료가 없습니다.");
  const rows=daily.time.map((date,i)=>({date,year:Number(date.slice(0,4)),t:daily.temperature_2m_max[i],p:daily.precipitation_sum[i]}));
  const target=rows.filter(x=>x.year===year&&Number.isFinite(x.p));
