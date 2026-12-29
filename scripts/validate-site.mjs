@@ -19,6 +19,12 @@ assert(/migration-corridor-lines/.test(html) && /migration-corridor-arrows/.test
 assert(/buildCurvedRoute/.test(html) && /Math\.sin\(\(1-t\)\*angular\)/.test(html), "이주 경로의 곡선 대권 보간 계산이 없습니다.");
 assert(/migration-origin-dots/.test(html) && /migration-destination-dots/.test(html), "이주 출발·도착 지점 표시 레이어가 없습니다.");
 assert(/lineMetrics:true/.test(html) && /line-gradient/.test(html), "이주 경로의 선형 색상 그라데이션 설정이 없습니다.");
+const widthMatch = html.match(/'line-width':\\['interpolate',\\['linear'\\],\\['get','migrants'\\],([\\d.,]+)\\]/);
+const widthStops = widthMatch ? widthMatch[1].split(",").map(Number) : [];
+const widthPairs = [];
+for (let i = 0; i + 1 < widthStops.length; i += 2) widthPairs.push([widthStops[i], widthStops[i + 1]]);
+assert(widthPairs.length >= 15 && widthPairs.every((stop, i) => i === 0 || (stop[0] > widthPairs[i - 1][0] && stop[1] > widthPairs[i - 1][1])) && widthPairs[widthPairs.length - 1]?.[0] >= 12000000, "이주 선 굵기 구간이 충분히 세분화되지 않았거나 증가 순서가 올바르지 않습니다.");
+assert(html.includes('id="migrationWidthLegend"'), "이주 선 굵기 범례가 없습니다.");
 assert(html.includes("data/migration-stock.json") && html.includes("pchipValue") && migrationData.corridors.length === 20 && migrationData.years.join(",") === "1990,1995,2000,2005,2010,2015,2020,2024", "UN DESA 양자간 이주 재고 시계열 또는 보간 연결이 없습니다.");
 assert(html.includes("updateMigrationForDate(selectedIndex)") && html.includes("setData({type:'FeatureCollection',features:flowFeatures})"), "날짜 선택에 따른 이주 경로 GeoJSON 갱신이 없습니다.");
 assert(/migrationToggle/.test(html) && /setLayoutProperty/.test(html), "이주 화살표 표시 전환 기능이 없습니다.");
