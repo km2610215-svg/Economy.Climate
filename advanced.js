@@ -11,16 +11,34 @@ let loadSequence=0;
 const number=n=>Number.isFinite(n)?new Intl.NumberFormat("ko-KR",{maximumFractionDigits:1}).format(n):"자료 없음";
 const val=id=>Number($(id).value)||0;
 const show=(id,v)=>$(id).textContent=v;
+async function fetchWithRetry(url,options={},label="데이터 API"){
+ let response;
+ for(let attempt=0;attempt<4;attempt++){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+  try{response=await fetch(url,{...options,signal:controller.signal});}catch(error){response=null;}finally{clearTimeout(timeout);}
+  if(response?.ok)return response;
+  const status=response?.status;
+  if(status&&![429,500,502,503,504].includes(status))throw new Error(label+" HTTP "+status);
+  if(attempt===3)throw new Error(status?label+" HTTP "+status:label+" 연결 시간 초과 또는 네트워크 오류");
+  const retryAfter=Number(response?.headers?.get("Retry-After"));
+  const waitMs=retryAfter>0?Math.min(retryAfter*1000,60000):[4000,10000,20000][attempt];
+  show("advStatus",status===429?label+" 요청 제한 · "+Math.ceil(waitMs/1000)+"초 후 재시도":"서버 응답 대기 중 · 재시도 "+(attempt+1)+"/3");
+  await new Promise(resolve=>setTimeout(resolve,waitMs));
+ }
+ throw new Error(label+" 요청 실패");
+}
 async function wb(code,indicator){
  const url=`https://api.worldbank.org/v2/country/${code}/indicator/${indicator}?format=json&per_page=70`;
- const response=await fetch(url);if(!response.ok)throw new Error("World Bank API "+response.status);
+ const response=await fetchWithRetry(url,{headers:{Accept:"application/json"}},"World Bank API");
  const data=await response.json();if(!Array.isArray(data)||!Array.isArray(data[1]))return null;
  const row=data[1].find(x=>x.value!==null);return row?{value:Number(row.value),year:row.date}:null;
 }
 async function climate(place,model){
+ const cacheKey="ce_cmip6_v1_"+place.lat+"_"+place.lon+"_"+model;
+ try{const cached=localStorage.getItem(cacheKey);if(cached)return JSON.parse(cached);}catch(e){}
  const url=new URL("https://climate-api.open-meteo.com/v1/climate");
  url.search=new URLSearchParams({latitude:place.lat,longitude:place.lon,start_date:"1995-01-01",end_date:"2050-12-31",models:model,daily:"temperature_2m_mean,temperature_2m_max,precipitation_sum"}).toString();
- const response=await fetch(url);if(!response.ok)throw new Error("CMIP6 API HTTP "+response.status);
+ const response=await fetchWithRetry(url,{},"CMIP6 기후 API");
  const data=await response.json();if(!data.daily?.time)throw new Error("CMIP6 일별 자료를 받지 못했습니다.");
  const d=data.daily,groups=new Map();
  for(let i=0;i<d.time.length;i++){
@@ -35,7 +53,9 @@ async function climate(place,model){
  };
  const base=period(1995,2014),future=period(2031,2050);
  if(!base.years||!future.years||base.temp===null||future.temp===null)throw new Error("기준/미래기간의 모델 자료가 충분하지 않습니다.");
- return {base,future,deltaTemp:future.temp-base.temp,deltaRain:(future.rain/base.rain-1)*100,model,heatMetric:"일 최고기온 30°C 초과일(모델 미제공 시 일평균기온 30°C 초과일 대체)"};
+ const result={base,future,deltaTemp:future.temp-base.temp,deltaRain:(future.rain/base.rain-1)*100,model,heatMetric:"일 최고기온 30°C 초과일(모델 미제공 시 일평균기온 30°C 초과일 대체)"};
+ try{localStorage.setItem(cacheKey,JSON.stringify(result));}catch(e){}
+ return result;
 }
 
 const networkCountries={KOR:{name:"대한민국",x:79,y:43,food:42,trade:72},USA:{name:"미국",x:19,y:29,food:18,trade:26},CHN:{name:"중국",x:69,y:38,food:28,trade:38},IND:{name:"인도",x:61,y:55,food:32,trade:24},JPN:{name:"일본",x:84,y:50,food:34,trade:37},DEU:{name:"독일",x:47,y:25,food:21,trade:88},BRA:{name:"브라질",x:31,y:72,food:15,trade:33},AUS:{name:"호주",x:88,y:78,food:19,trade:45},ZAF:{name:"남아공",x:50,y:79,food:36,trade:58},NGA:{name:"나이지리아",x:43,y:57,food:48,trade:31}};
@@ -170,4 +190,4 @@ $("aiCountry").addEventListener("change",()=>{$("advCountry").value=$("aiCountry
 $("loadAdvanced").addEventListener("click",load);
 $("runPolicy").addEventListener("click",runPolicy);
 $("resetPolicy").addEventListener("click",reset);
-load();
+// 초기 자동 조회를 제거해 사용자가 분석을 요청할 때 API를 호출한다.

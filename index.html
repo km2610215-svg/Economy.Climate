@@ -16,7 +16,7 @@
 <body>
 <div class="shell">
 <header class="topbar"><div class="brand"><div class="logo">↗</div><div><strong>기후와 경제</strong><small>CLIMATE × ECONOMY · DATA FOUNDATION</small></div></div><span class="status" id="connectionStatus">● 데이터 연결 준비 중</span></header>
-<section class="hero"><div class="eyebrow">GLOBAL CLIMATE DATA · INTEGRATED SCENARIO LAB</div><h1>기후 변화로 인한 인구 이동과 지역 경제 변화</h1><p>실제 세계 지도 위에 ERA5 재분석 기온을 표시합니다. 월별 시간축으로 과거 기온 편차를 탐색하고, 데이터 출처와 계산 기준을 확인할 수 있습니다.</p></section>
+<section class="hero"><div class="eyebrow">GLOBAL CLIMATE DATA · INTEGRATED SCENARIO LAB</div><h1>실제 기후 데이터로 세계를 탐색하다</h1><p>실제 세계 지도 위에 ERA5 재분석 기온을 표시합니다. 월별 시간축으로 과거 기온 편차를 탐색하고, 데이터 출처와 계산 기준을 확인할 수 있습니다.</p></section>
 <section class="metrics">
 <div class="metric"><label>선택 월 표본 지점 평균 기온</label><strong id="meanTemp">불러오는 중</strong><span>세계 24개 표본 지점의 단순 평균 · 전 지구 면적 가중 평균 아님</span></div>
 <div class="metric"><label>1991~2020 기준 대비 평균 편차</label><strong id="meanAnomaly">—</strong><span>같은 달의 ERA5 30년 평균과 비교</span></div>
@@ -27,7 +27,17 @@
 <div class="panel-head"><div><h2>세계 기온 편차 지도</h2><div class="sub">실제 지도 타일 · ERA5 표본 지점 자료 · 1991~2020 월별 기준값 대비</div></div><div class="map-head-right"><span class="tag" id="mapLayerTag">기온 편차</span><button class="action primary" id="migrationToggle" type="button" aria-pressed="true">↗ 이주 화살표 켜짐</button></div></div>
 <div class="map-wrap"><div id="map" aria-label="실제 세계 지도와 ERA5 기온 표본 지점"></div><div class="map-caption" id="mapCaption">지도와 기후 데이터를 불러오고 있습니다.</div></div>
 <div class="legend"><span>기온 편차</span><span class="gradient"></span><span>낮음</span><span>기준 부근</span><span>높음</span><span>● 표본 지점을 클릭하면 상세값 표시</span></div>
-<div class="sub" style="padding:9px 2px 0">↗ 화살표: 출신국(유출지) → 거주국(유입지) · UN DESA 2024 국제이주민 재고 스냅샷 · 선의 굵기는 인구 규모에 비례</div>
+<div class="sub" id="migrationCaption" style="padding:9px 2px 0">↗ 화살표: 출신국 → 거주국 · UN DESA 1990~2024 국제이주민 재고 · 관측 연도 사이 값은 PCHIP 보간 추정치 · 선의 굵기는 재고 규모에 비례</div>
+<div class="sub" id="migrationWidthLegend" style="display:flex;gap:12px;row-gap:7px;flex-wrap:wrap;align-items:center;padding:7px 2px 0">
+<span style="font-weight:700">선 굵기 · 국제이주민 재고</span>
+<span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:1.3px solid #42d8c0"></i>1만</span>
+<span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:1.9px solid #42d8c0"></i>10만</span>
+<span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:2.6px solid #42d8c0"></i>50만</span>
+<span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:3.4px solid #42d8c0"></i>100만</span>
+<span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:5.4px solid #42d8c0"></i>250만</span>
+<span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:7.8px solid #42d8c0"></i>500만</span>
+<span style="display:inline-flex;align-items:center;gap:5px"><i style="display:inline-block;width:22px;border-top:10px solid #42d8c0"></i>1,000만</span>
+</div>
 <div class="timeline"><div class="timeline-row"><div class="date-label" id="dateLabel">불러오는 중</div><input id="monthSlider" type="range" min="0" max="1" value="1" step="1" aria-label="시뮬레이션 월 선택"><div class="actions"><button class="action" id="prevBtn" aria-label="이전 달">◀</button><button class="action primary" id="playBtn">▶ 재생</button><button class="action" id="nextBtn" aria-label="다음 달">▶</button></div></div><div class="timeline-foot"><span>1940년 1월</span><span>월 단위 · 실제 자료가 있는 기간만 표시</span><span id="endLabel">최근 자료</span></div></div>
 </section>
 <aside class="right-col">
@@ -37,8 +47,8 @@
 </aside>
 </div>
 <section class="lower">
-<div class="panel"><div class="panel-head"><h2>시간 해상도와 보간 원칙</h2><span class="sub">데이터 출처 구분</span></div><div class="sub">ERA5 일별 자료를 월평균으로 집계합니다. 슬라이더는 1개월씩 이동합니다. 누락된 관측값을 임의로 보간해 실측처럼 표시하지 않습니다. 월별 자료가 없으면 해당 월을 결측으로 표시합니다.</div></div>
-<div class="panel"><div class="panel-head"><h2>국제 이주 주요 경로</h2><span class="tag">2024년 재고</span></div><div class="list" id="migrationList"><div class="list-row"><b>화살표 데이터</b><span>20개 국가 간 경로</span></div><div class="list-row"><b>기준 시점</b><span>2024년 중반 · 국가 대표도시 연결</span></div><div class="list-row"><b>해석</b><span>누적 거주 재고</span></div></div><div class="sub" style="margin-top:10px">이 수치는 월별 신규 이동량이 아닌 누적 거주 인구를 나타냅니다. 2024년에 새로 이동한 사람 수가 아니라 출신국 밖에 거주하는 국제이주민의 누적 규모이며, 기후변화로 인한 이동만을 뜻하지 않습니다.</div></div>
+<div class="panel"><div class="panel-head"><h2>시간 해상도와 보간 원칙</h2><span class="sub">데이터 출처 구분</span></div><div class="sub">ERA5 기후 자료는 일별 값을 월평균으로 집계합니다. 이주 자료는 UN DESA의 8개 기준 시점(1990~2024년)을 사용하며, 기준 시점 사이의 연도·월별 표시값은 형태 보존 PCHIP 보간 추정치입니다. 보간값은 별도의 실제 관측값이 아니며, 자료 범위(1990년 7월~2024년 7월) 밖에서는 선을 숨기거나 최신 2024년 값을 유지합니다.</div></div>
+<div class="panel"><div class="panel-head"><h2>국제 이주 주요 경로</h2><span class="tag">연도별 재고</span></div><div class="list" id="migrationList"><div class="list-row"><b>화살표 데이터</b><span>20개 국가 간 경로</span></div><div class="list-row"><b>기준 시점</b><span>2024년 중반 · 국가 대표도시 연결</span></div><div class="list-row"><b>해석</b><span>누적 거주 재고</span></div></div><div class="sub" style="margin-top:10px">UN DESA의 국제이주민 재고는 각 기준 시점에 출신국 밖에 거주하는 사람의 누적 규모입니다. 월별 신규 이동량이나 기후변화로 인한 이동만을 뜻하지 않습니다. 기준 연도는 1990·1995·2000·2005·2010·2015·2020·2024년이며, 그 사이 연도는 PCHIP 보간 추정치로 표시합니다. 2025년 이후에는 최신 자료인 2024년 값을 유지하며 미래 예측으로 해석하지 않습니다.</div></div>
 </section>
 
 <section class="panel" id="systemsLab" style="margin-top:14px">
@@ -156,28 +166,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const migrationCorridors=[
-{origin:'멕시코',destination:'미국',from:[-99.1332,19.4326],to:[-77.0369,38.9072],migrants:11279561},
-{origin:'아프가니스탄',destination:'이란',from:[69.2075,34.5553],to:[51.3890,35.6892],migrants:3752317},
-{origin:'시리아',destination:'튀르키예',from:[36.2765,33.5138],to:[32.8597,39.9334],migrants:3563983},
-{origin:'러시아',destination:'우크라이나',from:[37.6173,55.7558],to:[30.5234,50.4501],migrants:3375095},
-{origin:'인도',destination:'아랍에미리트',from:[77.2090,28.6139],to:[54.3773,24.4539],migrants:3248545},
-{origin:'인도',destination:'미국',from:[77.2090,28.6139],to:[-77.0369,38.9072],migrants:3165238},
-{origin:'베네수엘라',destination:'콜롬비아',from:[-66.9036,10.4806],to:[-74.0721,4.7110],migrants:2904873},
-{origin:'우크라이나',destination:'러시아',from:[30.5234,50.4501],to:[37.6173,55.7558],migrants:2872612},
-{origin:'중국',destination:'미국',from:[116.4074,39.9042],to:[-77.0369,38.9072],migrants:2488775},
-{origin:'방글라데시',destination:'사우디아라비아',from:[90.4125,23.8103],to:[46.6753,24.7136],migrants:2400000},
-{origin:'방글라데시',destination:'인도',from:[90.4125,23.8103],to:[77.2090,28.6139],migrants:2293959},
-{origin:'필리핀',destination:'미국',from:[120.9842,14.5995],to:[-77.0369,38.9072],migrants:2200000},
-{origin:'예멘',destination:'사우디아라비아',from:[44.2067,15.3694],to:[46.6753,24.7136],migrants:2100000},
-{origin:'인도',destination:'사우디아라비아',from:[77.2090,28.6139],to:[46.6753,24.7136],migrants:2050000},
-{origin:'파키스탄',destination:'사우디아라비아',from:[73.0479,33.6844],to:[46.6753,24.7136],migrants:2000000},
-{origin:'아프가니스탄',destination:'파키스탄',from:[69.2075,34.5553],to:[73.0479,33.6844],migrants:1900000},
-{origin:'폴란드',destination:'독일',from:[21.0122,52.2297],to:[13.4050,52.5200],migrants:1900000},
-{origin:'부르키나파소',destination:'코트디부아르',from:[-1.5197,12.3714],to:[-5.5471,7.5399],migrants:1850000},
-{origin:'인도네시아',destination:'말레이시아',from:[106.8456,-6.2088],to:[101.6869,3.1390],migrants:1750000},
-{origin:'미얀마',destination:'태국',from:[96.1951,16.8661],to:[100.5018,13.7563],migrants:1700000}
-];;
+let migrationDataset=null,migrationCorridors=[],migrationDisplayYear=null,migrationDisplayDateLabel='자료 없음',migrationDisplayType='자료 없음',updateMigrationLayers=()=>{};
 const points=[
 {name:'밴쿠버',lat:49.2827,lon:-123.1207},{name:'뉴욕',lat:40.7128,lon:-74.0060},{name:'멕시코시티',lat:19.4326,lon:-99.1332},{name:'상파울루',lat:-23.5505,lon:-46.6333},
 {name:'런던',lat:51.5072,lon:-0.1276},{name:'파리',lat:48.8566,lon:2.3522},{name:'카이로',lat:30.0444,lon:31.2357},{name:'라고스',lat:6.5244,lon:3.3792},
@@ -218,9 +207,59 @@ function monthlyClimatology(locations){return locations.map(loc=>{const sums=Arr
 async function loadBaseline(){const cacheKey='ce_era5_baseline_v2';try{const saved=localStorage.getItem(cacheKey);if(saved){const parsed=JSON.parse(saved);if(parsed.length===points.length)return parsed;}}catch(e){}$('dataState').textContent='평년값 계산';$('dataCoverage').textContent='1991~2020년 ERA5 일자료 수집 중';const json=await fetchJson(apiUrl(BASE_START,BASE_END));const result=monthlyClimatology(asLocations(json));if(result.length!==points.length)throw new Error('평년 자료의 위치 수가 일치하지 않습니다.');baseline=result;try{localStorage.setItem(cacheKey,JSON.stringify(result));}catch(e){}return result;}
 function setSourceData(data){if(!map||!map.getSource('era5-points'))return;const fc={type:'FeatureCollection',features:data.map((d,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[points[i].lon,points[i].lat]},properties:{index:i,name:points[i].name,temp:d.temp,normal:d.normal,anomaly:d.anomaly}}))};map.getSource('era5-points').setData(fc);features=data;}
 function updatePointPanel(){const p=features[selectedPoint];if(!p){$('placeName').textContent='자료 없음';$('pointTemp').textContent='—';$('pointMeta').textContent='선택 월의 자료가 없습니다.';$('pointNormal').textContent='—';$('pointAnomaly').textContent='—';return;}$('placeName').textContent=points[selectedPoint].name;$('pointTemp').textContent=p.temp.toFixed(1)+'°C';$('pointMeta').textContent=fmtDate(selectedIndex)+' · ERA5 일평균 기온의 월평균';$('pointNormal').textContent=p.normal===null?'—':p.normal.toFixed(1)+'°C';$('pointAnomaly').textContent=p.anomaly===null?'—':(p.anomaly>0?'+':'')+p.anomaly.toFixed(1)+'°C';}
-async function loadMonth(i){const seq=++requestSeq;selectedIndex=Math.max(minIndex,Math.min(maxIndex,i));$('monthSlider').value=selectedIndex;$('dateLabel').textContent=fmtDate(selectedIndex);$('dataState').textContent='조회 중';$('dataCoverage').textContent=dateKey(selectedIndex)+' ERA5 일자료 요청';setStatus('ERA5 자료 조회 중');const key=dateKey(selectedIndex);let data=monthCache.get(key);if(!data){try{const saved=sessionStorage.getItem('ce_era5_v2_'+key);if(saved)data=JSON.parse(saved);}catch(e){}}
+async function loadMonth(i){const seq=++requestSeq;selectedIndex=Math.max(minIndex,Math.min(maxIndex,i));$('monthSlider').value=selectedIndex;$('dateLabel').textContent=fmtDate(selectedIndex);updateMigrationForDate(selectedIndex);$('dataState').textContent='조회 중';$('dataCoverage').textContent=dateKey(selectedIndex)+' ERA5 일자료 요청';setStatus('ERA5 자료 조회 중');const key=dateKey(selectedIndex);let data=monthCache.get(key);if(!data){try{const saved=sessionStorage.getItem('ce_era5_v2_'+key);if(saved)data=JSON.parse(saved);}catch(e){}}
 if(!data){const [start,end]=monthRange(selectedIndex);const json=await fetchJson(apiUrl(start,end));const locations=asLocations(json);if(locations.length!==points.length)throw new Error('선택 월 자료의 위치 수가 일치하지 않습니다.');data=locations.map((loc,j)=>{const vals=loc.daily&&loc.daily.temperature_2m_mean||[];const valid=vals.filter(v=>Number.isFinite(v));const temp=valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:null;const normal=baseline[j][dateFromIndex(selectedIndex).getUTCMonth()];return {temp,normal,anomaly:temp!==null&&normal!==null?temp-normal:null};});monthCache.set(key,data);try{sessionStorage.setItem('ce_era5_v2_'+key,JSON.stringify(data));}catch(e){}}
 if(seq!==requestSeq)return;setSourceData(data);const valid=data.filter(x=>x.temp!==null),withAnomaly=valid.filter(x=>x.anomaly!==null);if(!valid.length)throw new Error('이 달의 유효한 기온 자료가 없습니다.');const avg=valid.reduce((s,x)=>s+x.temp,0)/valid.length,anom=withAnomaly.length?withAnomaly.reduce((s,x)=>s+x.anomaly,0)/withAnomaly.length:null;$('meanTemp').textContent=avg.toFixed(1)+'°C';$('meanAnomaly').textContent=anom===null?'—':(anom>0?'+':'')+anom.toFixed(2)+'°C';$('dataState').textContent='정상 수신';$('dataCoverage').textContent=valid.length+'/'+points.length+'개 표본 지점';$('mapCaption').textContent=fmtDate(selectedIndex)+' · ERA5 월평균 기온 편차 · 표본 지점 '+valid.length+'/'+points.length;setStatus('실제 ERA5 자료 연결됨');updatePointPanel();}
+
+function migrationDecimalYear(index){
+ const d=dateFromIndex(index),y=d.getUTCFullYear(),m=d.getUTCMonth();
+ if(m===6)return y+0.5;
+ const start=Date.UTC(y,0,1),current=Date.UTC(y,m,1),end=Date.UTC(y+1,0,1);
+ return y+(current-start)/(end-start);
+}
+function pchipValue(xs,ys,x){
+ const n=xs.length;if(!n)return null;if(n===1)return ys[0];
+ if(x<=xs[0])return ys[0];if(x>=xs[n-1])return ys[n-1];
+ const h=[],delta=[],slope=Array(n).fill(0);
+ for(let i=0;i<n-1;i++){h[i]=xs[i+1]-xs[i];delta[i]=(ys[i+1]-ys[i])/h[i];}
+ if(n===2)return ys[0]+(ys[1]-ys[0])*(x-xs[0])/h[0];
+ const endpoint=(h0,h1,d0,d1)=>{let v=((2*h0+h1)*d0-h0*d1)/(h0+h1);if(Math.sign(v)!==Math.sign(d0))v=0;else if(Math.sign(d0)!==Math.sign(d1)&&Math.abs(v)>Math.abs(3*d0))v=3*d0;return v;};
+ slope[0]=endpoint(h[0],h[1],delta[0],delta[1]);
+ slope[n-1]=endpoint(h[n-2],h[n-3],delta[n-2],delta[n-3]);
+ for(let i=1;i<n-1;i++){
+  if(delta[i-1]===0||delta[i]===0||Math.sign(delta[i-1])!==Math.sign(delta[i]))slope[i]=0;
+  else{const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];slope[i]=(w1+w2)/(w1/delta[i-1]+w2/delta[i]);}
+ }
+ let k=0;while(k<n-2&&x>xs[k+1])k++;
+ const t=(x-xs[k])/h[k],t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*ys[k]+(t3-2*t2+t)*h[k]*slope[k]+(-2*t3+3*t2)*ys[k+1]+(t3-t2)*h[k]*slope[k+1];
+}
+function updateMigrationList(){
+ const el=$('migrationList');if(!el)return;
+ if(!migrationCorridors.length){el.innerHTML='<div class="list-row"><b>이주 경로</b><span>자료 범위: 1990년 7월~2024년 7월</span></div><div class="list-row"><b>현재 선택 시점</b><span>이주 재고 자료 없음</span></div>';return;}
+ const sorted=[...migrationCorridors].sort((a,b)=>b.migrants-a.migrants);
+ const yearLabel=migrationDisplayDateLabel;
+ el.innerHTML=sorted.slice(0,5).map((f,i)=>'<div class="list-row"><b>'+(i+1)+'. '+f.origin+' → '+f.destination+'</b><span>'+(f.migrants/1000000).toFixed(2)+'백만 명</span></div>').join('')+
+ '<div class="list-row"><b>기준 시점</b><span>'+yearLabel+'</span></div><div class="list-row"><b>값의 유형</b><span>'+migrationDisplayType+'</span></div><div class="list-row"><b>표시 경로</b><span>'+migrationCorridors.length+'개</span></div>';
+}
+function updateMigrationForDate(index){
+ if(!migrationDataset)return;
+ const x=migrationDecimalYear(index),years=migrationDataset.years,anchors=years.map(y=>y+0.5),first=anchors[0],last=anchors[anchors.length-1];
+ if(x<first){migrationCorridors=[];migrationDisplayYear=null;migrationDisplayDateLabel='자료 범위 이전';migrationDisplayType='자료 범위 이전';updateMigrationLayers(migrationCorridors);updateMigrationList();$('migrationCaption').textContent='이주 데이터: 1990년 7월 이전은 UN DESA 기준 자료가 없어 경로를 표시하지 않습니다.';return;}
+ const clamped=Math.min(x,last),future=x>last;
+ const exact=anchors.some(a=>Math.abs(clamped-a)<0.000001);
+ migrationDisplayYear=clamped;
+ migrationDisplayDateLabel=future?'2024년 7월 기준(최신 자료 유지)':fmtDate(index);
+ migrationDisplayType=future?'2024년 최신값 유지':(exact?'UN DESA 기준 시점 추정값':'연도 사이 PCHIP 보간 추정값');
+ migrationCorridors=migrationDataset.corridors.map(c=>({...c,migrants:Math.max(0,Math.round(pchipValue(anchors,c.values,clamped)))}));
+ updateMigrationLayers(migrationCorridors);updateMigrationList();
+ $('migrationCaption').textContent='↗ '+migrationDisplayDateLabel+' 국제이주민 재고 · '+migrationDisplayType+' · 2025년 이후는 2024년 최신값 유지(미래 예측 아님)';
+}
+async function loadMigrationData(){
+ migrationDataset=await fetchJson('./data/migration-stock.json');
+ if(!migrationDataset||!Array.isArray(migrationDataset.corridors)||!Array.isArray(migrationDataset.years)||migrationDataset.corridors.length!==20)throw new Error('국제이주 데이터 파일 형식이 올바르지 않습니다.');
+ migrationCorridors=migrationDataset.corridors.map(c=>({...c,migrants:c.values[c.values.length-1]}));
+}
 function initMap(){if(typeof maplibregl==='undefined')throw new Error('지도 라이브러리를 불러오지 못했습니다.');map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[15,18],zoom:1.15,minZoom:1,maxZoom:8,attributionControl:true});map.addControl(new maplibregl.NavigationControl({showCompass:true}),'top-right');map.on('load',()=>{map.addSource('era5-points',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'era5-points-circle',type:'circle',source:'era5-points',paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,5,5,11],'circle-color':['case',['==',['get','anomaly'],null],'#71858a',['interpolate',['linear'],['get','anomaly'],-5,'#2166ac',-2,'#67a9cf',0,'#f7f7f7',2,'#fdae61',5,'#d7191c']],'circle-stroke-width':1.5,'circle-stroke-color':'#10232a','circle-opacity':0.9}});
 function buildCurvedRoute(from,to,index){
 const rad=Math.PI/180,lat1=from[1]*rad,lat2=to[1]*rad,lon1=from[0]*rad;
@@ -256,18 +295,23 @@ function splitAntimeridian(coords){
  if(current.length>1)parts.push(current);
  return parts;
 }
-const flowFeatures=migrationCorridors.flatMap((f,i)=>buildCurvedRoute(f.from,f.to,i).map((coords,partIndex)=>({type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{...f,index:i,partIndex}})));
-const nodeFeatures=migrationCorridors.flatMap((f,i)=>[
-{type:'Feature',geometry:{type:'Point',coordinates:f.from},properties:{country:f.origin,role:'출발',index:i}},
-{type:'Feature',geometry:{type:'Point',coordinates:f.to},properties:{country:f.destination,role:'도착',index:i}}
-]);
-map.addSource('migration-corridors',{type:'geojson',lineMetrics:true,data:{type:'FeatureCollection',features:flowFeatures}});
-map.addSource('migration-nodes',{type:'geojson',data:{type:'FeatureCollection',features:nodeFeatures}});
-map.addLayer({id:'migration-corridor-lines',type:'line',source:'migration-corridors',layout:{'line-cap':'round','line-join':'round'},paint:{'line-gradient':['interpolate',['linear'],['line-progress'],0,'#42d8c0',0.5,'#8be6db',1,'#ffb36b'],'line-width':['interpolate',['linear'],['get','migrants'],1500000,2.1,4000000,4.65,12000000,8.25],'line-opacity':0.82}});
+map.addSource('migration-corridors',{type:'geojson',lineMetrics:true,data:{type:'FeatureCollection',features:[]}});
+map.addSource('migration-nodes',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+updateMigrationLayers=(corridors)=>{
+ const flowFeatures=corridors.flatMap((f,i)=>buildCurvedRoute(f.from,f.to,i).map((coords,partIndex)=>({type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{origin:f.origin,destination:f.destination,migrants:f.migrants,index:i,partIndex,displayYear:migrationDisplayYear,displayDate:migrationDisplayDateLabel,estimateType:migrationDisplayType}})));
+ const nodeFeatures=corridors.flatMap((f,i)=>[
+  {type:'Feature',geometry:{type:'Point',coordinates:f.from},properties:{country:f.origin,role:'출발',index:i}},
+  {type:'Feature',geometry:{type:'Point',coordinates:f.to},properties:{country:f.destination,role:'도착',index:i}}
+ ]);
+ map.getSource('migration-corridors').setData({type:'FeatureCollection',features:flowFeatures});
+ map.getSource('migration-nodes').setData({type:'FeatureCollection',features:nodeFeatures});
+};
+updateMigrationLayers(migrationCorridors);
+map.addLayer({id:'migration-corridor-lines',type:'line',source:'migration-corridors',layout:{'line-cap':'round','line-join':'round'},paint:{'line-gradient':['interpolate',['linear'],['line-progress'],0,'#42d8c0',0.5,'#8be6db',1,'#ffb36b'],'line-width':['interpolate',['linear'],['get','migrants'],1000,1,10000,1.3,50000,1.6,100000,1.9,250000,2.2,500000,2.6,750000,3,1000000,3.4,1500000,4,2000000,4.7,2500000,5.4,3000000,6.1,4000000,7,5000000,7.8,6000000,8.5,8000000,9.3,10000000,10,12000000,10.8],'line-opacity':0.9}});
 map.addLayer({id:'migration-corridor-arrows',type:'symbol',source:'migration-corridors',layout:{'symbol-placement':'line','symbol-spacing':170,'text-field':'➤','text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],1,11,4,16],'text-rotation-alignment':'map','text-keep-upright':true,'text-allow-overlap':false,'text-ignore-placement':false},paint:{'text-color':'#fff2d8','text-halo-color':'#102b32','text-halo-width':1.8}});
 map.addLayer({id:'migration-origin-dots',type:'circle',source:'migration-nodes',filter:['==',['get','role'],'출발'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,3,5,6],'circle-color':'#45d8c3','circle-stroke-color':'#09252d','circle-stroke-width':1.5}});
 map.addLayer({id:'migration-destination-dots',type:'circle',source:'migration-nodes',filter:['==',['get','role'],'도착'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,3.5,5,7],'circle-color':'#ffb36b','circle-stroke-color':'#09252d','circle-stroke-width':1.5}});
-map.on('click','migration-corridor-lines',e=>{const p=e.features&&e.features[0]&&e.features[0].properties;if(!p)return;const n=(Number(p.migrants)/1000000).toFixed(2);new maplibregl.Popup({closeButton:true}).setLngLat(e.lngLat).setHTML('<strong>'+p.origin+' → '+p.destination+'</strong><br>국제이주민 재고 약 '+n+'백만 명<br><small>2024년 기준 누적 재고의 근사치이며, 실제 이동 경로나 월별 신규 이동량이 아닙니다.</small>').addTo(map);});
+map.on('click','migration-corridor-lines',e=>{const p=e.features&&e.features[0]&&e.features[0].properties;if(!p)return;const n=Number(p.migrants).toLocaleString('ko-KR');new maplibregl.Popup({closeButton:true}).setLngLat(e.lngLat).setHTML('<strong>'+p.origin+' → '+p.destination+'</strong><br>국제이주민 재고: '+n+'명<br>기준 시점: '+p.displayDate+'<br><small>'+p.estimateType+' · UN DESA International Migrant Stock 2024. 월별 신규 이동량이나 기후 원인별 이동량이 아닙니다.</small>').addTo(map);});
 map.on('mouseenter','migration-corridor-lines',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','migration-corridor-lines',()=>map.getCanvas().style.cursor='');
 
 map.on('click','era5-points-circle',e=>{if(!e.features||!e.features.length)return;selectedPoint=Number(e.features[0].properties.index);updatePointPanel();});map.on('mouseenter','era5-points-circle',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','era5-points-circle',()=>map.getCanvas().style.cursor='');if(features.length)setSourceData(features);});map.on('error',e=>{if(e&&e.error)console.warn('지도 타일 오류:',e.error.message);});}
@@ -297,13 +341,13 @@ $('resetScenario').addEventListener('click',()=>{$('sspSelect').value='2';$('yea
 runIntegratedScenario();
 
 $('migrationToggle').addEventListener('click',()=>{if(!map||!map.getLayer('migration-corridor-lines'))return;const visible=map.getLayoutProperty('migration-corridor-lines','visibility')!=='none';const next=visible?'none':'visible';['migration-corridor-lines','migration-corridor-arrows','migration-origin-dots','migration-destination-dots'].forEach(id=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',next);});$('migrationToggle').textContent=visible?'↗ 이주 화살표 꺼짐':'↗ 이주 화살표 켜짐';$('migrationToggle').setAttribute('aria-pressed',String(!visible));});
-$('migrationList').innerHTML=migrationCorridors.slice(0,5).map((f,i)=>'<div class="list-row"><b>'+(i+1)+'. '+f.origin+' → '+f.destination+'</b><span>'+(f.migrants/1000000).toFixed(2)+'백만 명</span></div>').join('')+'<div class="list-row"><b>표시 경로</b><span>'+migrationCorridors.length+'개</span></div>';
+updateMigrationForDate(selectedIndex);
 $('monthSlider').min=minIndex;$('monthSlider').max=maxIndex;$('monthSlider').value=selectedIndex;$('endLabel').textContent=fmtDate(maxIndex);
-let debounce=null;$('monthSlider').addEventListener('input',()=>{requestSeq++;selectedIndex=+$('monthSlider').value;$('dateLabel').textContent=fmtDate(selectedIndex);clearTimeout(debounce);debounce=setTimeout(()=>loadMonth(selectedIndex).catch(showError),450);});
+let debounce=null;$('monthSlider').addEventListener('input',()=>{requestSeq++;selectedIndex=+$('monthSlider').value;$('dateLabel').textContent=fmtDate(selectedIndex);updateMigrationForDate(selectedIndex);clearTimeout(debounce);debounce=setTimeout(()=>loadMonth(selectedIndex).catch(showError),450);});
 $('prevBtn').addEventListener('click',()=>loadMonth(selectedIndex-1).catch(showError));$('nextBtn').addEventListener('click',()=>loadMonth(selectedIndex+1).catch(showError));
 $('playBtn').addEventListener('click',()=>{playing=!playing;$('playBtn').textContent=playing?'Ⅱ 일시정지':'▶ 재생';if(playing){playTimer=setInterval(()=>{if(selectedIndex>=maxIndex){playing=false;clearInterval(playTimer);$('playBtn').textContent='▶ 재생';return;}loadMonth(selectedIndex+1).catch(showError);},2200);}else clearInterval(playTimer);});
 function showError(e){console.error(e);$('dataState').textContent='자료 오류';$('dataCoverage').textContent=e&&e.message?e.message:'알 수 없는 오류';$('dataCoverage').classList.add('error');setStatus('데이터 연결 오류',true);$('mapCaption').textContent='자료를 불러오지 못했습니다. 잠시 후 다시 시도하세요.';notify('데이터 오류: '+(e&&e.message?e.message:'요청 실패'));}
-async function start(){try{initMap();baseline=await loadBaseline();await loadMonth(selectedIndex);}catch(e){showError(e);}}
+async function start(){try{await loadMigrationData();updateMigrationForDate(selectedIndex);initMap();baseline=await loadBaseline();await loadMonth(selectedIndex);}catch(e){showError(e);}}
 start();
 })();
 </script>
