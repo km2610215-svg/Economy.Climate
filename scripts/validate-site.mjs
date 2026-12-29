@@ -37,6 +37,8 @@ assert(/state\.loadedCountry!==code/.test(advanced) && /aiCountry/.test(advanced
 assert(/const previous=\{\.\.\.score\}/.test(advanced), "국가 네트워크 단계별 동시 갱신이 없습니다.");
 assert(/damageAfter=shock\*\(1-Math\.min\(\.75,adapt\*3\)\)/.test(advanced) && /reliefCost=revenue\*damageAfter\*relief/.test(advanced), "재난 복구 지원의 손실 보전 계산이 분리되지 않았습니다.");
 assert(/양자간 실제 무역 흐름망/.test(html) && /SSP별 시나리오를 선택하는 구조가 아닙니다/.test(html), "미래 기후·공급망 모델의 한계 안내가 없습니다.");
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+
 for (const [name, source] of [["systems.js", systems], ["advanced.js", advanced]]) {
   try { new vm.Script(source, { filename: name }); }
   catch (error) { failures.push(name + " JavaScript 문법 오류: " + error.message); }
@@ -55,7 +57,6 @@ assert(/ce_era5_baseline_v2/.test(html) && /ce_era5_v2_/.test(html), "ERA5 캐�
 assert(/누적 거주 인구/.test(html) && /월별 신규 이동량이 아닌/.test(html), "이주 재고와 기간별 이동량의 구분 안내가 없습니다.");
 assert(!/개략 지도|기후 요인 기여분 예시|<svg viewBox/.test(html), "이전 데모 지도 또는 예시 수치가 남아 있습니다.");
 
-const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 const duplicateIds = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert(duplicateIds.length === 0, "중복 DOM id: " + [...new Set(duplicateIds)].join(", "));
 
