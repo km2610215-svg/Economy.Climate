@@ -10,9 +10,7 @@ const fmt=n=>Number.isFinite(n)?new Intl.NumberFormat("ko-KR",{maximumFractionDi
 const set=(id,value)=>$(id).textContent=value;
 async function getWorldBank(code,indicator){
  const url=`https://api.worldbank.org/v2/country/${code}/indicator/${indicator}?format=json&per_page=70`;
- const response=await fetch(url,{headers:{Accept:"application/json"}});
- if(!response.ok)throw new Error("World Bank API HTTP "+response.status);
- const data=await response.json();
+ const data=await window.ClimateAPI.fetchJson(url,{cacheKey:"ce_wb_v2_"+code+"_"+indicator,ttlMs:24*60*60*1000,retries:3,timeoutMs:30000});
  if(!Array.isArray(data)||!Array.isArray(data[1]))return null;
  const row=data[1].find(x=>x.value!==null);
  return row?{value:Number(row.value),year:row.date}:null;
@@ -20,9 +18,7 @@ async function getWorldBank(code,indicator){
 async function climateData(country,year){
  const url=new URL("https://archive-api.open-meteo.com/v1/archive");
  url.search=new URLSearchParams({latitude:country.lat,longitude:country.lon,start_date:"1991-01-01",end_date:"2024-12-31",daily:"temperature_2m_max,precipitation_sum",timezone:"UTC"}).toString();
- const response=await fetch(url);
- if(!response.ok)throw new Error("기후 API HTTP "+response.status);
- const json=await response.json(),daily=json.daily;
+ const json=await window.ClimateAPI.fetchJson(url.toString(),{cacheKey:"ce_systems_climate_v3_"+country.lat+"_"+country.lon,ttlMs:14*24*60*60*1000,retries:3,timeoutMs:60000}),daily=json.daily;
  if(!daily||!daily.time)throw new Error("기후 일별 자료가 없습니다.");
  const rows=daily.time.map((date,i)=>({date,year:Number(date.slice(0,4)),t:daily.temperature_2m_max[i],p:daily.precipitation_sum[i]}));
  const target=rows.filter(x=>x.year===year&&Number.isFinite(x.p));
@@ -65,4 +61,3 @@ async function load(){
  finally{$("loadSystems").disabled=false;}
 }
 $("loadSystems").addEventListener("click",load);
-load();
