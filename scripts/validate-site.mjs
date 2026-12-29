@@ -4,6 +4,7 @@ import vm from "node:vm";
 const html = readFileSync("index.html", "utf8");
 const systems = readFileSync("systems.js", "utf8");
 const advanced = readFileSync("advanced.js", "utf8");
+const migrationData = JSON.parse(readFileSync("data/migration-stock.json", "utf8"));
 const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -14,6 +15,9 @@ assert(/temperature_2m_mean/.test(html), "일평균 기온 변수가 없습니�
 assert(/1991-01-01/.test(html) && /2020-12-31/.test(html), "기준 평년기간 설정이 없습니다.");
 assert(/step="1"/.test(html), "시간 슬라이더가 월 단위로 설정되지 않았습니다.");
 assert(/migration-corridors/.test(html), "국제 이주 경로 GeoJSON 소스가 없습니다.");
+assert(/data\/migration-stock\.json/.test(html) && /loadMigrationData/.test(html), "UN DESA 연도별 이주 자료 파일 연결이 없습니다.");
+assert(/function pchipValue/.test(html) && /source\.setData\(fc\)/.test(html) && /updateMigrationForDate\(selectedIndex\)/.test(html), "날짜 변경에 따른 PCHIP 보간 또는 지도 GeoJSON 갱신 연결이 없습니다.");
+assert(migrationData.routes.length === 20 && migrationData.routes.every(route => route.values.length === 8 && route.values.map(v => v.year).join(",") === "1990,1995,2000,2005,2010,2015,2020,2024"), "UN DESA 이주 시계열의 경로 수 또는 기준연도가 올바르지 않습니다.");
 assert(/migration-corridor-lines/.test(html) && /migration-corridor-arrows/.test(html), "이주 화살표 선 또는 방향 심볼 레이어가 없습니다.");
 assert(/buildCurvedRoute/.test(html) && /Math\.sin\(\(1-t\)\*angular\)/.test(html), "이주 경로의 곡선 대권 보간 계산이 없습니다.");
 assert(/migration-origin-dots/.test(html) && /migration-destination-dots/.test(html), "이주 출발·도착 지점 표시 레이어가 없습니다.");
