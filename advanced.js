@@ -13,15 +13,13 @@ const val=id=>Number($(id).value)||0;
 const show=(id,v)=>$(id).textContent=v;
 async function wb(code,indicator){
  const url=`https://api.worldbank.org/v2/country/${code}/indicator/${indicator}?format=json&per_page=70`;
- const response=await fetch(url);if(!response.ok)throw new Error("World Bank API "+response.status);
- const data=await response.json();if(!Array.isArray(data)||!Array.isArray(data[1]))return null;
+ const data=await window.ClimateAPI.fetchJson(url,{cacheKey:"ce_adv_wb_v2_"+code+"_"+indicator,ttlMs:24*60*60*1000,retries:3,timeoutMs:30000});if(!Array.isArray(data)||!Array.isArray(data[1]))return null;
  const row=data[1].find(x=>x.value!==null);return row?{value:Number(row.value),year:row.date}:null;
 }
 async function climate(place,model){
  const url=new URL("https://climate-api.open-meteo.com/v1/climate");
  url.search=new URLSearchParams({latitude:place.lat,longitude:place.lon,start_date:"1995-01-01",end_date:"2050-12-31",models:model,daily:"temperature_2m_mean,temperature_2m_max,precipitation_sum"}).toString();
- const response=await fetch(url);if(!response.ok)throw new Error("CMIP6 API HTTP "+response.status);
- const data=await response.json();if(!data.daily?.time)throw new Error("CMIP6 일별 자료를 받지 못했습니다.");
+ const data=await window.ClimateAPI.fetchJson(url.toString(),{cacheKey:"ce_cmip6_v2_"+place.lat+"_"+place.lon+"_"+model,ttlMs:30*24*60*60*1000,retries:3,timeoutMs:60000});if(!data.daily?.time)throw new Error("CMIP6 일별 자료를 받지 못했습니다.");
  const d=data.daily,groups=new Map();
  for(let i=0;i<d.time.length;i++){
   const year=Number(d.time[i].slice(0,4));if(!groups.has(year))groups.set(year,{t:[],hot:0,rain:0,days:0});
@@ -165,9 +163,8 @@ function reset(){
  Object.entries(defaults).forEach(([id,v])=>$(id).value=v);calculateAll();
 }
 ["cropSensitivity","foodImportDependence","companyRevenue","energyShare","downtimeShare","supplierConcentration","substitutionCapacity","carbonTax","adaptInvest","farmSupport","reliefSupport"].forEach(id=>$(id).addEventListener("input",calculateAll));
-$("advCountry").addEventListener("change",()=>{$("aiCountry").value=$("advCountry").value;load();});
-$("aiCountry").addEventListener("change",()=>{$("advCountry").value=$("aiCountry").value;load();});
+$("advCountry").addEventListener("change",()=>{$("aiCountry").value=$("advCountry").value;state.loadedCountry=null;show("advStatus","국가가 변경되었습니다. 조회 버튼을 눌러 자료를 불러오세요.");show("aiStatus","변경한 국가의 자료를 조회한 뒤 분석할 수 있습니다.");});
+$("aiCountry").addEventListener("change",()=>{$("advCountry").value=$("aiCountry").value;state.loadedCountry=null;show("advStatus","국가가 변경되었습니다. 조회 버튼을 눌러 자료를 불러오세요.");show("aiStatus","변경한 국가의 자료를 조회한 뒤 분석할 수 있습니다.");});
 $("loadAdvanced").addEventListener("click",load);
 $("runPolicy").addEventListener("click",runPolicy);
 $("resetPolicy").addEventListener("click",reset);
-load();
