@@ -1,5 +1,10 @@
 name: Update ERA5 monthly archive
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/update-era5-data.yml"
+      - "scripts/update-era5-data.mjs"
   workflow_dispatch:
   schedule:
     - cron: "17 4 10 * *"
